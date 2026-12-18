@@ -34,6 +34,11 @@ button.parar-junto{background:#c0392b;color:#fff;border:0;border-radius:10px;pad
 .ok-grande{background:#e6f6ef;border:2px solid #0e7c66;color:#0b5c4c;border-radius:14px;padding:14px;margin:12px 0;font-size:17px;font-weight:700}
 canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 .leyenda{font-size:14px;margin:6px 2px}.leyenda span{margin-right:14px}
+.con-mic{display:flex;gap:8px;align-items:stretch}.con-mic input,.con-mic textarea{flex:1;min-width:0}
+button.mic{flex:0 0 auto;background:#e3f0eb;color:#0b5c4c;border:1.5px solid #b9d2c9;border-radius:10px;padding:0 16px;font-size:22px;cursor:pointer}
+button.mic.escuchando{background:#c0392b;color:#fff;border-color:#c0392b;animation:pulso 1s infinite}
+@keyframes pulso{50%{opacity:.55}}
+a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10px;padding:12px 16px;font-size:17px;font-weight:700;text-decoration:none}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:480px){.dos{grid-template-columns:1fr 1fr}}
 </style>
@@ -78,11 +83,13 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 
 <section id="tab-citas">
 <div class="tarjeta"><h2 id="tituloCita">Nueva cita</h2>
-<label>Con quién</label><input id="cCon" placeholder="Ej.: Dr. García, cardiología">
-<label>Dirección</label><input id="cDir" placeholder="Centro, calle, planta…">
+<button class="accion" id="dictarCita" style="background:#7d3c98">🎤 Dictar cita por voz</button>
+<p class="muted" id="vozCitaEstado">Pulsa y di, por ejemplo: «Cita con cardiología mañana a las diez y media». Relleno lo que entienda y tú lo revisas antes de guardar. También hay un micrófono 🎤 junto a cada campo.</p>
+<label>Con quién</label><div class="con-mic"><input id="cCon" placeholder="Ej.: Dr. García, cardiología"><button class="mic" data-dictar="cCon" aria-label="Dictar con quién" title="Dictar">🎤</button></div>
+<label>Dirección</label><div class="con-mic"><input id="cDir" placeholder="Centro, calle, planta…"><button class="mic" data-dictar="cDir" aria-label="Dictar dirección" title="Dictar">🎤</button></div>
 <div class="dos"><div><label>Fecha</label><input type="date" id="cFecha"></div>
 <div><label>Hora</label><input type="time" id="cHora"></div></div>
-<label>Notas</label><textarea id="cNotas" placeholder="Llevar análisis, ir en ayunas…"></textarea>
+<label>Notas</label><div class="con-mic"><textarea id="cNotas" placeholder="Llevar análisis, ir en ayunas…"></textarea><button class="mic" data-dictar="cNotas" aria-label="Dictar notas" title="Dictar">🎤</button></div>
 <button class="accion" id="guardarCita">Guardar cita</button>
 <button class="secundario" id="cancelarCita" style="display:none;margin-top:8px">Cancelar edición</button></div>
 <p class="muted">🔔 Alarmas automáticas: 2 días antes, 1 día antes y 3 horas antes de cada cita.</p><div id="listaCitas"></div>
@@ -90,11 +97,13 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 
 <section id="tab-medicacion">
 <div class="tarjeta"><h2 id="tituloMed">Nueva medicación</h2>
-<label>Nombre</label><input id="mNombre" placeholder="Ej.: Enalapril">
-<div class="dos"><div><label>Gramaje / dosis</label><input id="mGramaje" placeholder="Ej.: 10 mg"></div>
-<div><label>Cantidad diaria</label><input id="mCantidad" placeholder="Ej.: 1 comprimido"></div></div>
-<label>Horarios</label><input id="mHorarios" placeholder="Ej.: 08:00 y 20:00">
-<label>Notas</label><textarea id="mNotas" placeholder="Con comida, para la tensión…"></textarea>
+<button class="accion" id="dictarMed" style="background:#7d3c98">🎤 Dictar medicación por voz</button>
+<p class="muted" id="vozMedEstado">Pulsa y di, por ejemplo: «Tomar enalapril 10 miligramos, un comprimido a las ocho de la mañana y a las ocho de la noche». Relleno lo que entienda y tú lo revisas antes de guardar. También hay un micrófono 🎤 junto a cada campo.</p>
+<label>Nombre</label><div class="con-mic"><input id="mNombre" placeholder="Ej.: Enalapril"><button class="mic" data-dictar="mNombre" aria-label="Dictar nombre" title="Dictar">🎤</button></div>
+<div class="dos"><div><label>Gramaje / dosis</label><div class="con-mic"><input id="mGramaje" placeholder="Ej.: 10 mg"><button class="mic" data-dictar="mGramaje" aria-label="Dictar gramaje" title="Dictar">🎤</button></div></div>
+<div><label>Cantidad diaria</label><div class="con-mic"><input id="mCantidad" placeholder="Ej.: 1 comprimido"><button class="mic" data-dictar="mCantidad" aria-label="Dictar cantidad" title="Dictar">🎤</button></div></div></div>
+<label>Horarios</label><div class="con-mic"><input id="mHorarios" placeholder="Ej.: 08:00 y 20:00"><button class="mic" data-dictar="mHorarios" aria-label="Dictar horarios" title="Dictar">🎤</button></div>
+<label>Notas</label><div class="con-mic"><textarea id="mNotas" placeholder="Con comida, para la tensión…"></textarea><button class="mic" data-dictar="mNotas" aria-label="Dictar notas" title="Dictar">🎤</button></div>
 <button class="accion" id="guardarMed">Guardar medicación</button>
 <button class="secundario" id="cancelarMed" style="display:none;margin-top:8px">Cancelar edición</button></div>
 <p class="muted">🔔 Alarma automática 10 minutos antes de cada toma. Escribe los horarios como 08:00 y 20:00 para que se detecten.</p><div id="listaMed"></div>
@@ -121,6 +130,8 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 <p><strong>💊 Medicación:</strong> aviso <strong>10 minutos antes</strong> de cada toma.</p>
 <p><strong>🔊 Alarma suave:</strong> suena un tono de campanitas agradable con vibración ligera y se repite cada 30 segundos hasta que pulses <strong>«Ya lo he visto»</strong> en el aviso.</p>
 <p class="muted">Con la app cerrada del todo, el aviso puede no sonar hasta abrirla: para eso descarga las alarmas para el calendario (.ics) e impórtalas.</p>
+<p><strong>📅 ¿Automático al calendario?</strong> Al guardar una cita o medicación te ofrecemos el botón <strong>«Añadir a Google Calendar»</strong>: se abre Google Calendar con los datos ya rellenos y solo tienes que pulsar <strong>Guardar</strong> allí. Que se cree <em>solo, sin tocar nada</em>, requiere conectar tu cuenta de Google a Mi Salud (permiso de calendario); eso aún no está conectado. Ojo: Google no deja precargar nuestros recordatorios exactos en ese botón (aplica tu notificación predeterminada); los avisos exactos de 2 días / 1 día / 3 horas y 10 minutos van en el archivo <strong>.ics</strong>.</p>
+<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="autoIcs" style="width:auto"> Descargar el .ics automáticamente cada vez que guarde una cita o medicación</label>
 <div class="alerta-grande">⚠️ IMPORTANTE: si no das permiso de notificaciones y no exportas/importas las alarmas al calendario (.ics), el móvil NO sonará con la app cerrada.</div>
 <div id="estadoNotif" class="muted"></div>
 <div class="fila"><button class="accion" id="probarAlarma" style="width:auto;margin-top:0">🔔 Probar alarma ahora</button>
@@ -139,6 +150,9 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 <p class="muted"><strong>1. Notificaciones de la app:</strong> ve a la pestaña 🔔 Avisos y pulsa «Activar notificaciones»; acepta el permiso. Funcionan con la app abierta o instalada en la pantalla de inicio; si el móvil la cierra del todo, el aviso puede llegar al abrirla.</p>
 <p class="muted"><strong>2. Para que avise aunque la app esté cerrada (recomendado):</strong> en 🔔 Avisos pulsa «Descargar alarmas para el calendario (.ics)», abre el archivo descargado y elige tu app de Calendario para importarlo. El calendario del móvil hará sonar las alarmas siempre.</p>
 <p class="muted">Si cambias citas u horarios, vuelve a descargar e importar el .ics (y borra los eventos antiguos importados para no duplicar avisos).</p>
+<p class="muted"><strong>3. Botón «Añadir a Google Calendar»:</strong> al guardar una cita o medicación (y en cada elemento de las listas) aparece ese botón: abre Google Calendar con título, fecha/hora, lugar y notas ya rellenos; la medicación va como evento diario que se repite. Solo falta pulsar Guardar en Google. La creación 100 % automática, sin tocar nada, requiere conectar tu cuenta de Google a Mi Salud con permiso de calendario, y eso aún no está conectado. Google tampoco deja precargar nuestros recordatorios exactos en ese botón: para los avisos exactos importa el .ics.</p>
+<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="autoIcs2" style="width:auto"> Descargar el .ics automáticamente cada vez que guarde una cita o medicación</label>
+<p class="muted"><strong>🎤 Dictado por voz:</strong> en Citas y Medicación hay botón «Dictar … por voz» y micrófonos junto a los campos. Habla en español, por ejemplo «cita con cardiología mañana a las diez y media»; la app rellena lo que entiende (fecha y hora incluidas) para que lo revises antes de guardar. Necesita un navegador compatible (Chrome en Android) y permiso de micrófono.</p>
 <div class="fila"><button class="accion" id="probarAlarma2" style="width:auto;margin-top:0">🔔 Probar alarma ahora</button>
 <button class="parar-junto" id="pararAlarmaBtn2" style="display:none">🛑 Parar</button>
 <button class="secundario" id="activarNotif2">🔔 Activar notificaciones</button>
@@ -257,7 +271,8 @@ function pintarCitas(){
 const items=[...datos.citas].sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
 $("listaCitas").innerHTML=listaHTML(items,"Aún no hay citas.",x=>
 `<h3>${esc(x.con||"Cita")}</h3><p>📅 ${fmtFecha(x.fecha)} ${x.hora?"· 🕐 "+esc(x.hora):""}</p>
-${x.dir?`<p>📍 ${esc(x.dir)}</p>`:""}${x.notas?`<p>${esc(x.notas)}</p>`:""}`);
+${x.dir?`<p>📍 ${esc(x.dir)}</p>`:""}${x.notas?`<p>${esc(x.notas)}</p>`:""}
+<div class="fila"><a class="boton-cal" target="_blank" rel="noopener" href="${urlGoogleCalendarCita(x)}">📅 Añadir a Google Calendar</a></div>`);
 pintarAvisosSeguro();conectar($("listaCitas"),id=>{const x=datos.citas.find(c=>c.id===id);editCita=id;
 $("cCon").value=x.con;$("cDir").value=x.dir;$("cFecha").value=x.fecha;$("cHora").value=x.hora;$("cNotas").value=x.notas;
 $("tituloCita").textContent="Editar cita";$("cancelarCita").style.display="";window.scrollTo(0,0)},
@@ -268,7 +283,7 @@ $("guardarCita").onclick=()=>{let x=editCita?datos.citas.find(c=>c.id===editCita
 x.con=$("cCon").value.trim();x.dir=$("cDir").value.trim();x.fecha=$("cFecha").value||hoy();
 x.hora=$("cHora").value;x.notas=$("cNotas").value.trim();
 if(!editCita)datos.citas.push(x);guardar();$("cancelarCita").onclick();pintarCitas();
-localStorage.setItem("mi-salud-ics-pendiente","1");try{if(!avisarSiCitaCercana(x))comprobarAvisos()}catch(e){}avisoGuardadoSinAlarmas()};
+localStorage.setItem("mi-salud-ics-pendiente","1");try{if(!avisarSiCitaCercana(x))comprobarAvisos()}catch(e){}avisoTrasGuardar("cita",x)};
 
 /* Medicación */
 let editMed=null;
@@ -276,7 +291,8 @@ function pintarMed(){
 $("listaMed").innerHTML=listaHTML(datos.medicacion,"Aún no hay medicación registrada.",x=>
 `<h3>💊 ${esc(x.nombre)} ${x.gramaje?"· "+esc(x.gramaje):""}</h3>
 ${x.cantidad?`<p>Cantidad diaria: ${esc(x.cantidad)}</p>`:""}
-${x.horarios?`<p>🕐 ${esc(x.horarios)}</p>`:""}${x.notas?`<p>${esc(x.notas)}</p>`:""}`);
+${x.horarios?`<p>🕐 ${esc(x.horarios)}</p>`:""}${x.notas?`<p>${esc(x.notas)}</p>`:""}
+${horariosMed(x).map(h=>`<div class="fila"><a class="boton-cal" target="_blank" rel="noopener" href="${urlGoogleCalendarMed(x,h)}">📅 Google Calendar: toma diaria ${h}</a></div>`).join("")}`);
 pintarAvisosSeguro();conectar($("listaMed"),id=>{const x=datos.medicacion.find(m=>m.id===id);editMed=id;
 $("mNombre").value=x.nombre;$("mGramaje").value=x.gramaje;$("mCantidad").value=x.cantidad;
 $("mHorarios").value=x.horarios;$("mNotas").value=x.notas;
@@ -288,7 +304,7 @@ $("guardarMed").onclick=()=>{if(!$("mNombre").value.trim()){alert("Escribe el no
 let x=editMed?datos.medicacion.find(m=>m.id===editMed):{id:uid()};
 x.nombre=$("mNombre").value.trim();x.gramaje=$("mGramaje").value.trim();x.cantidad=$("mCantidad").value.trim();
 x.horarios=$("mHorarios").value.trim();x.notas=$("mNotas").value.trim();
-if(!editMed)datos.medicacion.push(x);guardar();$("cancelarMed").onclick();pintarMed();localStorage.setItem("mi-salud-ics-pendiente","1");try{comprobarAvisos()}catch(e){}avisoGuardadoSinAlarmas()};
+if(!editMed)datos.medicacion.push(x);guardar();$("cancelarMed").onclick();pintarMed();localStorage.setItem("mi-salud-ics-pendiente","1");try{comprobarAvisos()}catch(e){}avisoTrasGuardar("med",x)};
 
 /* Constantes */
 let editConst=null;$("kFecha").value=hoy();$("kHora").value=ahora();
@@ -425,6 +441,222 @@ $("sBajar").onclick=async()=>{
   alert("✅ Copia bajada de la nube. La app se recargará.");location.reload();
  }catch(e){$("sMensaje").textContent="❌ No se pudo bajar: "+e.message}};
 pintarSync();
+
+
+/* ===== Google Calendar (plantilla) + dictado por voz =====
+   Sin servidor ni cuenta conectada, una web no puede crear eventos en el
+   calendario del usuario por sí sola: lo máximo es abrir la plantilla de
+   Google Calendar con los datos precargados para que solo pulse «Guardar»,
+   y/o descargar el .ics (que sí lleva los recordatorios exactos VALARM).
+   La creación 100 % automática requiere conectar la cuenta de Google con
+   permiso de calendario (OAuth), aún no conectado. */
+/* GOOGLE-PARSE-INICIO (funciones puras, probables sin navegador) */
+function fmtGoogleFecha(d){return d.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z"}
+function urlGoogleCalendarCita(c){
+ const ev=new Date((c.fecha||"")+"T"+(c.hora||"09:00")+":00");
+ const detalles=[c.notas||"",
+  "Recordatorios de Mi Salud: 2 días antes, 1 día antes y 3 horas antes.",
+  "Google Calendar aplica tu notificación predeterminada; para esos tres avisos exactos importa el archivo .ics de Mi Salud (pestaña Avisos)."]
+  .filter(Boolean).join("\n");
+ const q=new URLSearchParams({action:"TEMPLATE",text:"Cita: "+(c.con||"Cita"),
+  dates:fmtGoogleFecha(ev)+"/"+fmtGoogleFecha(new Date(ev.getTime()+3600e3)),
+  details:detalles,ctz:"Europe/Madrid"});
+ if(c.dir)q.set("location",c.dir);
+ return "https://calendar.google.com/calendar/render?"+q.toString()}
+function urlGoogleCalendarMed(m,h){
+ const ev=new Date();const[hh,mm]=String(h).split(":");ev.setHours(+hh,+mm,0,0);
+ const detalles=[m.cantidad?"Cantidad diaria: "+m.cantidad:"",m.notas||"",
+  "Aviso de Mi Salud: 10 minutos antes de cada toma.",
+  "Google Calendar aplica tu notificación predeterminada; para el aviso exacto de 10 minutos importa el archivo .ics de Mi Salud (pestaña Avisos)."]
+  .filter(Boolean).join("\n");
+ const q=new URLSearchParams({action:"TEMPLATE",
+  text:"💊 "+(m.nombre||"Medicación")+(m.gramaje?" "+m.gramaje:""),
+  dates:fmtGoogleFecha(ev)+"/"+fmtGoogleFecha(new Date(ev.getTime()+15*60000)),
+  details:detalles,recur:"RRULE:FREQ=DAILY",ctz:"Europe/Madrid"});
+ return "https://calendar.google.com/calendar/render?"+q.toString()}
+/* Detección de fecha/hora dictadas en español (funciones puras) */
+const NUM_PALABRAS={cero:0,uno:1,una:1,un:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,
+ nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,
+ dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiuna:21,veintidos:22,veintitres:23,
+ veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30};
+const NUM_RE="(?:treinta y (?:uno|una)|"+Object.keys(NUM_PALABRAS).sort((a,b)=>b.length-a.length).join("|")+"|\\d{1,2})";
+function normalizarVoz(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
+ .replace(/\s+/g," ").trim()}
+function numeroVoz(s){s=normalizarVoz(s);
+ if(/^\d+$/.test(s))return parseInt(s,10);
+ const m=s.match(/^treinta y (uno|una)$/);if(m)return 31;
+ return NUM_PALABRAS[s]!==undefined?NUM_PALABRAS[s]:null}
+function fmtFechaISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function detectarFechaVoz(texto,base){
+ const t=normalizarVoz(texto);const hoyD=base?new Date(base):new Date();hoyD.setHours(0,0,0,0);
+ const masDias=n=>{const d=new Date(hoyD);d.setDate(d.getDate()+n);return fmtFechaISO(d)};
+ if(/\bpasado manana\b/.test(t))return masDias(2);
+ let m=t.match(new RegExp("\\bdentro de ("+NUM_RE+") dias?\\b"));
+ if(m){const n=numeroVoz(m[1]);if(n!==null)return masDias(n)}
+ const MESES={enero:0,febrero:1,marzo:2,abril:3,mayo:4,junio:5,julio:6,agosto:7,
+  septiembre:8,setiembre:8,octubre:9,noviembre:10,diciembre:11};
+ m=t.match(new RegExp("\\b(?:el )?("+NUM_RE+") de ("+Object.keys(MESES).join("|")+")(?: de (\\d{4}))?\\b"));
+ if(m){const dia=numeroVoz(m[1]);if(dia>=1&&dia<=31){
+  let anio=m[3]?+m[3]:hoyD.getFullYear();
+  let d=new Date(anio,MESES[m[2]],dia);
+  if(!m[3]&&d<hoyD)d=new Date(anio+1,MESES[m[2]],dia);
+  if(d.getDate()===dia)return fmtFechaISO(d)}}
+ m=t.match(/\b(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?\b/);
+ if(m){let anio=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):hoyD.getFullYear();
+  let d=new Date(anio,+m[2]-1,+m[1]);
+  if(!m[3]&&d<hoyD)d=new Date(anio+1,+m[2]-1,+m[1]);
+  if(d.getDate()===+m[1]&&d.getMonth()===+m[2]-1)return fmtFechaISO(d)}
+ const DIAS={domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6};
+ m=t.match(new RegExp("\\b(este|proximo|el)?\\s*("+Object.keys(DIAS).join("|")+")\\b"));
+ if(m){let delta=(DIAS[m[2]]-hoyD.getDay()+7)%7;
+  if(delta===0&&m[1]!=="este")delta=7;
+  return masDias(delta)}
+ if(/\bmanana\b/.test(t)&&!/\b(de|por) la manana\b/.test(t))return masDias(1);
+ if(/\bhoy\b/.test(t))return masDias(0);
+ return null}
+function ajustarPeriodoVoz(h,periodo){
+ if(periodo==="tarde"||periodo==="noche"){if(h<12)h+=12;if(periodo==="noche"&&h===12)h=0}
+ else if(periodo==="madrugada"){if(h===12)h=0}
+ else if(periodo==="manana"){/* 12 de la mañana = mediodía, se queda 12 */}
+ return h}
+function horaDesdePartes(h,mm,periodo){
+ if(h===null||h===undefined||isNaN(h)||mm<0||mm>59)return null;
+ h=ajustarPeriodoVoz(h,periodo||"");
+ if(h<0||h>23)return null;
+ return String(h).padStart(2,"0")+":"+String(mm).padStart(2,"0")}
+function detectarHorariosVoz(texto){
+ const t=normalizarVoz(texto);const out=[];
+ const periodoDe=s=>{const m=String(s||"").match(/de la (manana|tarde|noche|madrugada)/);return m?m[1]:""};
+ let m;const reExp=/(\d{1,2})\s*[:.h]\s*([0-5]\d)\s*(a\.?\s*m\.?|p\.?\s*m\.?|de la (?:manana|tarde|noche|madrugada))?/g;
+ while((m=reExp.exec(t))){
+  let per=periodoDe(m[3]);
+  if(m[3]&&/p/.test(m[3]))per="tarde";if(m[3]&&/a/.test(m[3])&&!per)per="manana";
+  const h=horaDesdePartes(+m[1],+m[2],per);if(h&&!out.includes(h))out.push(h)}
+ if(out.length)return out.sort();
+ const reALas=new RegExp("\\ba la[s]? ("+NUM_RE+")(?: y (media|cuarto|"+NUM_RE+"))?(?: menos (cuarto|"+NUM_RE+"))?( de la (?:manana|tarde|noche|madrugada))?","g");
+ while((m=reALas.exec(t))){
+  let h=numeroVoz(m[1]),mm=0;
+  if(m[2]==="media")mm=30;else if(m[2]==="cuarto")mm=15;
+  else if(m[2]){const n=numeroVoz(m[2]);if(n!==null)mm=n}
+  if(m[3]){const menos=m[3]==="cuarto"?15:numeroVoz(m[3]);
+   if(menos!==null){mm-=menos;if(mm<0){mm+=60;h-=1}}}
+  const hora=horaDesdePartes(h,mm,periodoDe(m[4]));
+  if(hora&&!out.includes(hora))out.push(hora)}
+ if(out.length)return out.sort();
+ const rePeriodo=new RegExp("\\b("+NUM_RE+") de la (manana|tarde|noche|madrugada)\\b","g");
+ while((m=rePeriodo.exec(t))){
+  const hora=horaDesdePartes(numeroVoz(m[1]),0,m[2]);
+  if(hora&&!out.includes(hora))out.push(hora)}
+ return out.sort()}
+function detectarFechaHoraVoz(texto,base){
+ const horarios=detectarHorariosVoz(texto);
+ return {fecha:detectarFechaVoz(texto,base),hora:horarios.length?horarios[0]:null,horarios}}
+/* GOOGLE-PARSE-FIN */
+
+/* Cartel tras guardar: Google Calendar en un toque + .ics exacto + explicación */
+function autoIcsActivado(){try{return localStorage.getItem("mi-salud-auto-ics")==="1"}catch(e){return false}}
+function sincronizarAutoIcs(){
+ for(const id of["autoIcs","autoIcs2"]){const c=$(id);if(c)c.checked=autoIcsActivado()}}
+for(const id of["autoIcs","autoIcs2"]){const c=$(id);if(c)c.onchange=()=>{
+ try{localStorage.setItem("mi-salud-auto-ics",c.checked?"1":"0")}catch(e){}sincronizarAutoIcs()}}
+sincronizarAutoIcs();
+function avisoTrasGuardar(tipo,x){
+ const viejo=$("cartelAlarmas");if(viejo)viejo.remove();
+ const banner=document.createElement("div");banner.className="ok-grande";banner.id="cartelAlarmas";
+ let botonesGoogle="";
+ if(tipo==="cita")botonesGoogle=`<a class="boton-cal" target="_blank" rel="noopener" href="${urlGoogleCalendarCita(x)}">📅 Añadir a Google Calendar</a>`;
+ else{const hs=horariosMed(x);
+  botonesGoogle=hs.length?hs.map(h=>`<a class="boton-cal" target="_blank" rel="noopener" href="${urlGoogleCalendarMed(x,h)}">📅 Google Calendar: toma diaria ${h}</a>`).join("")
+   :'<span class="muted">Sin horario válido no se puede crear en Google Calendar: escribe los horarios como 08:00.</span>'}
+ banner.innerHTML="✅ Guardado. <strong>Para que suene con la app cerrada, añádelo a tu calendario:</strong>"+
+  '<div class="fila">'+botonesGoogle+
+  '<button class="secundario" data-accion="ics">📅 Descargar alarmas (.ics) con avisos exactos</button>'+
+  '<button class="secundario" data-accion="activar">🔔 Activar notificaciones</button>'+
+  '<button class="secundario" data-accion="vale">Vale</button></div>'+
+  '<p class="muted" style="margin:8px 0 0">El botón de Google abre el evento ya relleno y solo pulsas «Guardar» allí (Google aplica tu notificación predeterminada). Los avisos exactos —citas 2 días / 1 día / 3 horas antes, medicación 10 minutos antes— van en el .ics. Que se cree solo, sin tocar nada, requiere conectar tu cuenta de Google a Mi Salud, y eso aún no está conectado.</p>';
+ $("bannerAvisos").appendChild(banner);window.scrollTo(0,0);
+ banner.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.accion==="activar")activarNotificaciones();
+  else if(b.dataset.accion==="ics")descargarIcs();
+  else banner.remove()});
+ if(autoIcsActivado()){try{const g=generarIcs();if(g.nCitas||g.nMed)descargarIcs()}catch(e){}}}
+function avisoGuardadoSinAlarmas(){/* compatibilidad: ya no se usa directamente */}
+
+/* ===== Dictado por voz (Web Speech API, es-ES) ===== */
+const MENSAJE_SIN_VOZ="🎤 Tu navegador no admite dictado por voz en esta página. Prueba con Chrome en Android (y con la página en HTTPS); también puedes usar el micrófono del teclado del móvil para dictar en los campos.";
+function reconocimientoVoz(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR)return null;
+ const rec=new SR();rec.lang="es-ES";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+ return rec}
+let dictandoAhora=null;
+function dictar(estadoEl,boton,alTexto){
+ const rec=reconocimientoVoz();
+ if(!rec||!window.isSecureContext){
+  if(estadoEl)estadoEl.textContent=MENSAJE_SIN_VOZ;
+  mostrarBanner("🎤 Dictado no disponible",MENSAJE_SIN_VOZ);return}
+ if(dictandoAhora){try{dictandoAhora.stop()}catch(e){}}
+ dictandoAhora=rec;let textoFinal="";
+ if(boton)boton.classList.add("escuchando");
+ if(estadoEl)estadoEl.textContent="🎤 Escuchando… habla ahora. Al terminar, revisa lo rellenado antes de guardar.";
+ rec.onresult=e=>{let parcial="";
+  for(const r of e.results){if(r.isFinal)textoFinal+=r[0].transcript;else parcial+=r[0].transcript}
+  if(estadoEl)estadoEl.textContent="🎤 "+(textoFinal+parcial)};
+ rec.onerror=e=>{
+  const msgs={"not-allowed":"⛔ Micrófono bloqueado: da permiso de micrófono a esta página en los ajustes del navegador y vuelve a intentarlo.",
+   "service-not-allowed":"⛔ El navegador no permite el dictado aquí. Prueba con Chrome en Android.",
+   "no-speech":"No te he oído. Pulsa el micrófono y habla cerca del móvil.",
+   "audio-capture":"No se encontró micrófono en este dispositivo.",
+   "network":"El dictado necesita conexión a internet en este navegador. Revisa la conexión y reinténtalo."};
+  if(estadoEl)estadoEl.textContent=msgs[e.error]||("No se pudo dictar ("+e.error+"). Inténtalo de nuevo.")};
+ rec.onend=()=>{
+  if(boton)boton.classList.remove("escuchando");
+  if(dictandoAhora===rec)dictandoAhora=null;
+  const texto=textoFinal.trim();
+  if(texto)alTexto(texto);
+  else if(estadoEl&&estadoEl.textContent.startsWith("🎤 Escuchando"))
+   estadoEl.textContent="No se entendió nada. Pulsa el micrófono e inténtalo de nuevo, hablando despacio."};
+ try{rec.start()}catch(e){if(estadoEl)estadoEl.textContent="No se pudo empezar a escuchar. Inténtalo de nuevo."}}
+function estadoVozDe(campoId){return $(campoId.startsWith("m")?"vozMedEstado":"vozCitaEstado")}
+document.querySelectorAll("[data-dictar]").forEach(b=>b.onclick=()=>{
+ const campo=$(b.dataset.dictar);
+ dictar(estadoVozDe(b.dataset.dictar),b,texto=>{
+  let valor=texto;
+  if(b.dataset.dictar==="mHorarios"){const hs=detectarHorariosVoz(texto);
+   if(hs.length)valor=hs.join(" y ")}
+  campo.value=campo.value.trim()?(campo.value.trim()+" "+valor):valor;
+  campo.dispatchEvent(new Event("input",{bubbles:true}));
+  const est=estadoVozDe(b.dataset.dictar);
+  if(est)est.textContent="✅ Dictado: «"+texto+"». Revísalo antes de guardar."})});
+$("dictarCita").onclick=()=>dictar($("vozCitaEstado"),$("dictarCita"),texto=>{
+ const {fecha,hora}=detectarFechaHoraVoz(texto);
+ const hechos=[];
+ const mCon=texto.match(/cita con\s+(?:el\s+|la\s+)?([^,.]+?)(?=\s+(?:el|la|mañana|hoy|a las|en el|en la|pasado)\b|$)/i);
+ if(mCon&&mCon[1].trim()){$("cCon").value=mCon[1].trim();hechos.push("con quién")}
+ const mDir=texto.match(/\ben\s+(?:el\s+|la\s+)?(hospital|centro|cl[íi]nica|cap|ambulatorio)\b([^,.]*)/i);
+ if(mDir){$("cDir").value=(mDir[1]+(mDir[2]||"")).trim();hechos.push("dirección")}
+ if(fecha){$("cFecha").value=fecha;hechos.push("fecha "+fmtFecha(fecha))}
+ if(hora){$("cHora").value=hora;hechos.push("hora "+hora)}
+ $("cNotas").value=$("cNotas").value.trim()?($("cNotas").value.trim()+" "+texto):texto;
+ $("vozCitaEstado").textContent="✅ Entendido: «"+texto+"»."+
+  (hechos.length?" Rellenado: "+hechos.join(", ")+".":" No detecté fecha ni hora; ponlas a mano.")+
+  " Revisa todo y pulsa «Guardar cita»."});
+$("dictarMed").onclick=()=>dictar($("vozMedEstado"),$("dictarMed"),texto=>{
+ const horarios=detectarHorariosVoz(texto);const hechos=[];
+ const mNom=texto.match(/(?:tomar|tomo|tomaré|tomare|medicación|medicacion|pastilla de|comprimido de)\s+([a-záéíóúñü]+)/i);
+ if(mNom){$("mNombre").value=mNom[1];hechos.push("nombre "+mNom[1])}
+ const mGra=texto.match(/(\d+(?:[.,]\d+)?)\s*(mg|miligramos|microgramos|gramos|g|ml)\b/i);
+ if(mGra){const unidad={miligramos:"mg",microgramos:"µg",gramos:"g"}[mGra[2].toLowerCase()]||mGra[2].toLowerCase();
+  $("mGramaje").value=mGra[1].replace(",",".")+" "+unidad;hechos.push("dosis "+$("mGramaje").value)}
+ const mCant=texto.match(/\b(un|una|dos|tres|cuatro|\d+)\s+(comprimidos?|pastillas?|cápsulas?|capsulas?|sobres?)\b/i);
+ if(mCant){$("mCantidad").value=mCant[1]+" "+mCant[2];hechos.push("cantidad "+$("mCantidad").value)}
+ if(horarios.length){$("mHorarios").value=horarios.join(" y ");hechos.push("horarios "+horarios.join(" y "))}
+ $("mNotas").value=$("mNotas").value.trim()?($("mNotas").value.trim()+" "+texto):texto;
+ $("vozMedEstado").textContent="✅ Entendido: «"+texto+"»."+
+  (hechos.length?" Rellenado: "+hechos.join(", ")+".":" No detecté horarios; escríbelos como 08:00.")+
+  " Revisa todo y pulsa «Guardar medicación»."});
+if(!reconocimientoVoz()||!window.isSecureContext){
+ for(const id of["vozCitaEstado","vozMedEstado"]){const e=$(id);if(e)e.textContent=MENSAJE_SIN_VOZ}}
 
 
 /* ===== Alarmas: citas (-2d, -1d, -3h) y medicación (-10 min) ===== */
@@ -622,20 +854,6 @@ $("probarAlarma2").onclick=probarAlarma;
 $("pararAlarmaBtn").onclick=pararTodasLasAlarmas;
 $("pararAlarmaBtn2").onclick=pararTodasLasAlarmas;
 
-/* Cartelito al guardar cita/medicación: sale SIEMPRE, para que no se olvide
-   importar las alarmas al calendario; sin eso, con la app cerrada no sonará. */
-function avisoGuardadoSinAlarmas(){
- const viejo=$("cartelAlarmas");if(viejo)viejo.remove();
- const banner=document.createElement("div");banner.className="alerta-grande";banner.id="cartelAlarmas";
- banner.innerHTML="⚠️ OJO: para que el móvil suene con la app cerrada, descarga las alarmas (.ics) e impórtalas en tu calendario cada vez que guardes o cambies una cita o medicación. Y da permiso de notificaciones en Ajustes/Avisos."+
-  '<div class="fila"><button class="secundario" data-accion="ics">📅 Descargar alarmas (.ics)</button>'+
-  '<button class="secundario" data-accion="activar">🔔 Activar notificaciones</button>'+
-  '<button class="secundario" data-accion="vale">Vale</button></div>';
- $("bannerAvisos").appendChild(banner);window.scrollTo(0,0);
- banner.querySelectorAll("button").forEach(b=>b.onclick=()=>{
-  if(b.dataset.accion==="activar")activarNotificaciones();
-  else if(b.dataset.accion==="ics")descargarIcs();
-  else banner.remove()})}
 /* Exportación .ics con VALARM */
 const icsEsc=s=>String(s??"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
 const icsFecha=d=>{const p=n=>String(n).padStart(2,"0");
