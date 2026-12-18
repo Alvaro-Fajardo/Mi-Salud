@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e7c66">
+<title>Mi Salud</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f2f7f5;color:#14312a;font-size:18px}
+header{background:#0e7c66;color:#fff;padding:16px;text-align:center}header h1{margin:0;font-size:30px}header p{margin:4px 0 0;font-size:15px;opacity:.92}
+nav{display:flex;overflow-x:auto;background:#fff;border-bottom:2px solid #d7e6e0;position:sticky;top:0;z-index:5}
+nav button{flex:1 0 auto;border:0;background:none;padding:14px 10px;font-size:16px;font-weight:600;color:#47635a;cursor:pointer}
+nav button.activo{color:#0e7c66;border-bottom:4px solid #0e7c66}
+main{max-width:760px;margin:0 auto;padding:16px 14px 90px}
+section{display:none}section.activa{display:block}
+.tarjeta{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:12px;font-size:18px;border:1.5px solid #b9d2c9;border-radius:10px;background:#fff;color:#14312a}
+textarea{min-height:70px}
+button.accion{background:#0e7c66;color:#fff;border:0;border-radius:12px;padding:14px 18px;font-size:18px;font-weight:700;cursor:pointer;width:100%;margin-top:14px}
+button.secundario{background:#e3f0eb;color:#0b5c4c;border:0;border-radius:10px;padding:10px 14px;font-size:16px;font-weight:600;cursor:pointer}
+button.borrar{background:#fdecec;color:#a11;border:0;border-radius:10px;padding:10px 14px;font-size:16px;font-weight:600;cursor:pointer}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.item h3{margin:0 0 6px;font-size:20px}.item p{margin:3px 0}.muted{color:#5b7670;font-size:15px}
+.item img{max-width:100%;border-radius:10px;margin-top:8px}
+.aviso{background:#fff7e0;border:1.5px solid #e8c95a;border-radius:12px;padding:12px 14px;font-size:15px;margin:12px 0}
+.vacio{text-align:center;color:#5b7670;padding:24px 8px}
+canvas{width:100%;height:220px;background:#fff;border-radius:12px}
+.leyenda{font-size:14px;margin:6px 2px}.leyenda span{margin-right:14px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.dos{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><h1>❤️ Mi Salud</h1><p>Tu ficha médica personal</p></header>
+<nav id="tabs">
+<button data-tab="ficha" class="activo">Ficha</button>
+<button data-tab="pruebas">Pruebas</button>
+<button data-tab="citas">Citas</button>
+<button data-tab="medicacion">Medicación</button>
+<button data-tab="constantes">Constantes</button>
+<button data-tab="ajustes">Ajustes</button>
+</nav>
+<main>
+<div class="aviso">⚠️ Mi Salud es solo un registro personal. No sustituye el consejo, diagnóstico ni tratamiento de un profesional sanitario. Ante una urgencia, llama al 112.</div>
+
+<section id="tab-ficha" class="activa">
+<div class="tarjeta"><h2>Ficha del paciente</h2><div id="formFicha"></div>
+<button class="accion" id="guardarFicha">Guardar ficha</button>
+<p class="muted" id="fichaGuardada"></p></div>
+<div class="tarjeta"><h2>Copia de seguridad</h2>
+<p class="muted">Descarga todos tus datos (incluidas las fotos) en un archivo, o restaura una copia anterior. Guárdala en un sitio seguro: contiene datos de salud.</p>
+<div class="fila"><button class="secundario" id="exportar">⬇️ Exportar copia</button>
+<label class="secundario" style="margin:0;cursor:pointer">⬆️ Importar copia<input type="file" id="importar" accept="application/json" hidden></label></div>
+</div>
+</section>
+
+<section id="tab-pruebas">
+<div class="tarjeta"><h2 id="tituloPrueba">Nueva prueba o radiografía</h2>
+<label>Fecha</label><input type="date" id="pFecha">
+<label>Tipo</label><select id="pTipo"><option>Radiografía</option><option>Análisis</option><option>Ecografía</option><option>Resonancia / TAC</option><option>Electrocardiograma</option><option>Informe</option><option>Otro</option></select>
+<label>Descripción</label><textarea id="pDesc" placeholder="Ej.: Radiografía de tórax, resultado…"></textarea>
+<label>Foto (cámara o galería)</label><input type="file" id="pFoto" accept="image/*" capture="environment">
+<div id="pFotoPrevia"></div>
+<button class="accion" id="guardarPrueba">Guardar prueba</button>
+<button class="secundario" id="cancelarPrueba" style="display:none;margin-top:8px">Cancelar edición</button></div>
+<div id="listaPruebas"></div>
+</section>
+
+<section id="tab-citas">
+<div class="tarjeta"><h2 id="tituloCita">Nueva cita</h2>
+<label>Con quién</label><input id="cCon" placeholder="Ej.: Dr. García, cardiología">
+<label>Dirección</label><input id="cDir" placeholder="Centro, calle, planta…">
+<div class="dos"><div><label>Fecha</label><input type="date" id="cFecha"></div>
+<div><label>Hora</label><input type="time" id="cHora"></div></div>
+<label>Notas</label><textarea id="cNotas" placeholder="Llevar análisis, ir en ayunas…"></textarea>
+<button class="accion" id="guardarCita">Guardar cita</button>
+<button class="secundario" id="cancelarCita" style="display:none;margin-top:8px">Cancelar edición</button></div>
+<div id="listaCitas"></div>
+</section>
+
+<section id="tab-medicacion">
+<div class="tarjeta"><h2 id="tituloMed">Nueva medicación</h2>
+<label>Nombre</label><input id="mNombre" placeholder="Ej.: Enalapril">
+<div class="dos"><div><label>Gramaje / dosis</label><input id="mGramaje" placeholder="Ej.: 10 mg"></div>
+<div><label>Cantidad diaria</label><input id="mCantidad" placeholder="Ej.: 1 comprimido"></div></div>
+<label>Horarios</label><input id="mHorarios" placeholder="Ej.: 08:00 y 20:00">
+<label>Notas</label><textarea id="mNotas" placeholder="Con comida, para la tensión…"></textarea>
+<button class="accion" id="guardarMed">Guardar medicación</button>
+<button class="secundario" id="cancelarMed" style="display:none;margin-top:8px">Cancelar edición</button></div>
+<div id="listaMed"></div>
+</section>
+
+<section id="tab-constantes">
+<div class="tarjeta"><h2 id="tituloConst">Nuevo registro</h2>
+<div class="dos"><div><label>Fecha</label><input type="date" id="kFecha"></div>
+<div><label>Hora</label><input type="time" id="kHora"></div></div>
+<div class="dos"><div><label>Tensión sistólica (alta)</label><input type="number" inputmode="numeric" id="kSis" placeholder="120"></div>
+<div><label>Tensión diastólica (baja)</label><input type="number" inputmode="numeric" id="kDia" placeholder="80"></div></div>
+<div class="dos"><div><label>Pulsaciones (lpm)</label><input type="number" inputmode="numeric" id="kPul" placeholder="70"></div>
+<div><label>Temperatura (°C)</label><input type="number" step="0.1" inputmode="decimal" id="kTemp" placeholder="36.5"></div></div>
+<button class="accion" id="guardarConst">Guardar registro</button>
+<button class="secundario" id="cancelarConst" style="display:none;margin-top:8px">Cancelar edición</button></div>
+<div class="tarjeta"><h2>Gráfica</h2><canvas id="grafica" width="700" height="220"></canvas>
+<p class="leyenda"><span style="color:#c0392b">● Sistólica</span><span style="color:#2471a3">● Diastólica</span><span style="color:#0e7c66">● Pulsaciones</span><span style="color:#e67e22">● Temperatura ×3</span></p></div>
+<div id="listaConst"></div>
+</section>
+
+<section id="tab-ajustes">
+<div class="tarjeta"><h2>Sincronización en la nube (opcional)</h2>
+<p class="muted">Sin conectar, Mi Salud funciona solo en este dispositivo. Si conectas tu proyecto gratuito de Supabase, tu copia completa (datos y fotos) se guarda en tu cuenta y puedes bajarla en otro móvil. Cada usuario solo ve su copia.</p>
+<div id="syncEstado" class="muted"></div>
+<label>URL del proyecto Supabase</label><input id="sUrl" placeholder="https://xxxx.supabase.co" autocomplete="off">
+<label>Clave pública anon</label><input id="sAnon" placeholder="eyJ…" autocomplete="off">
+<label>Correo</label><input id="sEmail" type="email" autocomplete="username">
+<label>Contraseña de Mi Salud</label><input id="sPass" type="password" autocomplete="current-password">
+<div class="fila">
+<button class="secundario" id="sCrear">Crear cuenta</button>
+<button class="secundario" id="sEntrar">Iniciar sesión</button>
+<button class="borrar" id="sSalir" style="display:none">Desconectar</button>
+</div>
+<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="sAuto" checked style="width:auto"> Sincronización automática tras cambios</label>
+<div class="fila">
+<button class="secundario" id="sSubir">⬆️ Subir copia ahora</button>
+<button class="secundario" id="sBajar">⬇️ Bajar copia de la nube</button>
+</div>
+<p class="muted" id="sMensaje"></p>
+<p class="muted">Primera vez: crea el proyecto en Supabase, ejecuta <code>supabase/schema.sql</code> en su editor SQL y pega aquí la URL y la clave pública anon (Project Settings &gt; API). Son datos de salud: usa una contraseña única y activa la verificación en dos pasos en Supabase y en tu correo.</p>
+</div>
+</section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const hoy=()=>new Date().toISOString().slice(0,10);
+const ahora=()=>new Date().toTimeString().slice(0,5);
+const fmtFecha=f=>f?new Date(f+"T00:00").toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short",year:"numeric"}):"";
+
+let datos=JSON.parse(localStorage.getItem("mi-salud")||"null")||{ficha:{},pruebas:[],citas:[],medicacion:[],constantes:[]};
+const guardar=()=>{localStorage.setItem("mi-salud",JSON.stringify(datos));programarAutoSync()};
+
+/* Fotos en IndexedDB */
+let dbP=null;
+function abrirDB(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{const r=indexedDB.open("mi-salud",1);
+r.onupgradeneeded=()=>r.result.createObjectStore("fotos");
+r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbP}
+async function fotoGuardar(id,dataUrl){const db=await abrirDB();return new Promise((res,rej)=>{const t=db.transaction("fotos","readwrite");t.objectStore("fotos").put(dataUrl,id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function fotoLeer(id){if(!id)return null;const db=await abrirDB();return new Promise(res=>{const q=db.transaction("fotos").objectStore("fotos").get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}
+async function fotoBorrar(id){if(!id)return;const db=await abrirDB();db.transaction("fotos","readwrite").objectStore("fotos").delete(id)}
+async function todasFotos(){const db=await abrirDB();return new Promise(res=>{const out={};const cur=db.transaction("fotos").objectStore("fotos").openCursor();
+cur.onsuccess=e=>{const c=e.target.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};cur.onerror=()=>res(out)})}
+
+/* Pestañas */
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("activo",x===b));
+document.querySelectorAll("main section").forEach(s=>s.classList.toggle("activa",s.id==="tab-"+b.dataset.tab));
+if(b.dataset.tab==="constantes")dibujarGrafica();});
+
+/* Ficha */
+const CAMPOS=[["numPaciente","Número de paciente","text"],["nombre","Nombre del paciente","text"],
+["numFicha","Número de ficha (si existe)","text"],["centro","Centro de referencia","text"],
+["medico","Médico especialista","text"],["medicoCap","Médico del CAP","text"],["cap","Nombre del CAP","text"],
+["grupo","Grupo sanguíneo","select"],["enfermedades","Enfermedades conocidas","textarea"],
+["alergias","Alergias","textarea"],["operaciones","Operaciones","textarea"],["otros","Otros problemas de salud","textarea"]];
+$("formFicha").innerHTML=CAMPOS.map(([k,label,tipo])=>{
+const v=esc(datos.ficha[k]||"");
+if(tipo==="textarea")return `<label>${label}</label><textarea id="f_${k}">${v}</textarea>`;
+if(tipo==="select"){const ops=["","0-","0+","A-","A+","B-","B+","AB-","AB+"];
+return `<label>${label}</label><select id="f_${k}">${ops.map(o=>`<option ${o===datos.ficha[k]?"selected":""}>${o}</option>`).join("")}</select>`}
+return `<label>${label}</label><input id="f_${k}" value="${v}">`}).join("");
+$("guardarFicha").onclick=()=>{CAMPOS.forEach(([k])=>datos.ficha[k]=$("f_"+k).value.trim());guardar();
+$("fichaGuardada").textContent="✅ Ficha guardada el "+new Date().toLocaleString("es-ES")};
+
+/* CRUD genérico */
+function listaHTML(items,vacio,render){
+if(!items.length)return `<div class="tarjeta vacio">${vacio}</div>`;
+return items.map(x=>`<div class="tarjeta item">${render(x)}
+<div class="fila"><button class="secundario" data-editar="${x.id}">✏️ Editar</button>
+<button class="borrar" data-borrar="${x.id}">🗑️ Borrar</button></div></div>`).join("")}
+function conectar(contenedor,editar,borrar){
+contenedor.querySelectorAll("[data-editar]").forEach(b=>b.onclick=()=>editar(b.dataset.editar));
+contenedor.querySelectorAll("[data-borrar]").forEach(b=>b.onclick=()=>{if(confirm("¿Borrar este registro?"))borrar(b.dataset.borrar)})}
+
+/* Pruebas */
+let editPrueba=null,fotoTemporal=null;
+$("pFecha").value=hoy();
+$("pFoto").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+img.onload=()=>{const max=1200,esc2=Math.min(1,max/Math.max(img.width,img.height));
+const c=document.createElement("canvas");c.width=img.width*esc2;c.height=img.height*esc2;
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+fotoTemporal=c.toDataURL("image/jpeg",0.82);
+$("pFotoPrevia").innerHTML=`<img src="${fotoTemporal}" style="max-width:100%;border-radius:10px;margin-top:8px">`};
+img.src=URL.createObjectURL(f)};
+async function pintarPruebas(){
+const items=[...datos.pruebas].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+$("listaPruebas").innerHTML=listaHTML(items,"Aún no hay pruebas registradas.",x=>
+`<h3>${esc(x.tipo)}</h3><p class="muted">${fmtFecha(x.fecha)}</p><p>${esc(x.desc)}</p><div data-foto="${x.id}"></div>`);
+for(const x of items){if(x.fotoId){const src=await fotoLeer(x.fotoId);
+const div=document.querySelector(`[data-foto="${x.id}"]`);if(src&&div)div.innerHTML=`<img src="${src}" alt="Foto de la prueba">`}}
+conectar($("listaPruebas"),id=>{const x=datos.pruebas.find(p=>p.id===id);editPrueba=id;
+$("pFecha").value=x.fecha;$("pTipo").value=x.tipo;$("pDesc").value=x.desc;fotoTemporal=null;$("pFotoPrevia").innerHTML="";
+$("tituloPrueba").textContent="Editar prueba";$("cancelarPrueba").style.display="";window.scrollTo(0,0)},
+async id=>{const x=datos.pruebas.find(p=>p.id===id);await fotoBorrar(x.fotoId);
+datos.pruebas=datos.pruebas.filter(p=>p.id!==id);guardar();pintarPruebas()})}
+$("cancelarPrueba").onclick=()=>{editPrueba=null;fotoTemporal=null;$("pDesc").value="";$("pFoto").value="";$("pFotoPrevia").innerHTML="";
+$("tituloPrueba").textContent="Nueva prueba o radiografía";$("cancelarPrueba").style.display="none"};
+$("guardarPrueba").onclick=async()=>{
+let x=editPrueba?datos.pruebas.find(p=>p.id===editPrueba):{id:uid(),fotoId:null};
+x.fecha=$("pFecha").value||hoy();x.tipo=$("pTipo").value;x.desc=$("pDesc").value.trim();
+if(fotoTemporal){x.fotoId=x.fotoId||uid();await fotoGuardar(x.fotoId,fotoTemporal)}
+if(!editPrueba)datos.pruebas.push(x);guardar();$("cancelarPrueba").onclick();pintarPruebas()};
+
+/* Citas */
+let editCita=null;$("cFecha").value=hoy();
+function pintarCitas(){
+const items=[...datos.citas].sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+$("listaCitas").innerHTML=listaHTML(items,"Aún no hay citas.",x=>
+`<h3>${esc(x.con||"Cita")}</h3><p>📅 ${fmtFecha(x.fecha)} ${x.hora?"· 🕐 "+esc(x.hora):""}</p>
+${x.dir?`<p>📍 ${esc(x.dir)}</p>`:""}${x.notas?`<p>${esc(x.notas)}</p>`:""}`);
+conectar($("listaCitas"),id=>{const x=datos.citas.find(c=>c.id===id);editCita=id;
+$("cCon").value=x.con;$("cDir").value=x.dir;$("cFecha").value=x.fecha;$("cHora").value=x.hora;$("cNotas").value=x.notas;
+$("tituloCita").textContent="Editar cita";$("cancelarCita").style.display="";window.scrollTo(0,0)},
+id=>{datos.citas=datos.citas.filter(c=>c.id!==id);guardar();pintarCitas()})}
+$("cancelarCita").onclick=()=>{editCita=null;["cCon","cDir","cHora","cNotas"].forEach(i=>$(i).value="");
+$("tituloCita").textContent="Nueva cita";$("cancelarCita").style.display="none"};
+$("guardarCita").onclick=()=>{let x=editCita?datos.citas.find(c=>c.id===editCita):{id:uid()};
+x.con=$("cCon").value.trim();x.dir=$("cDir").value.trim();x.fecha=$("cFecha").value||hoy();
+x.hora=$("cHora").value;x.notas=$("cNotas").value.trim();
+if(!editCita)datos.citas.push(x);guardar();$("cancelarCita").onclick();pintarCitas()};
+
+/* Medicación */
+let editMed=null;
+function pintarMed(){
+$("listaMed").innerHTML=listaHTML(datos.medicacion,"Aún no hay medicación registrada.",x=>
+`<h3>💊 ${esc(x.nombre)} ${x.gramaje?"· "+esc(x.gramaje):""}</h3>
+${x.cantidad?`<p>Cantidad diaria: ${esc(x.cantidad)}</p>`:""}
+${x.horarios?`<p>🕐 ${esc(x.horarios)}</p>`:""}${x.notas?`<p>${esc(x.notas)}</p>`:""}`);
+conectar($("listaMed"),id=>{const x=datos.medicacion.find(m=>m.id===id);editMed=id;
+$("mNombre").value=x.nombre;$("mGramaje").value=x.gramaje;$("mCantidad").value=x.cantidad;
+$("mHorarios").value=x.horarios;$("mNotas").value=x.notas;
+$("tituloMed").textContent="Editar medicación";$("cancelarMed").style.display="";window.scrollTo(0,0)},
+id=>{datos.medicacion=datos.medicacion.filter(m=>m.id!==id);guardar();pintarMed()})}
+$("cancelarMed").onclick=()=>{editMed=null;["mNombre","mGramaje","mCantidad","mHorarios","mNotas"].forEach(i=>$(i).value="");
+$("tituloMed").textContent="Nueva medicación";$("cancelarMed").style.display="none"};
+$("guardarMed").onclick=()=>{if(!$("mNombre").value.trim()){alert("Escribe el nombre de la medicación.");return}
+let x=editMed?datos.medicacion.find(m=>m.id===editMed):{id:uid()};
+x.nombre=$("mNombre").value.trim();x.gramaje=$("mGramaje").value.trim();x.cantidad=$("mCantidad").value.trim();
+x.horarios=$("mHorarios").value.trim();x.notas=$("mNotas").value.trim();
+if(!editMed)datos.medicacion.push(x);guardar();$("cancelarMed").onclick();pintarMed()};
+
+/* Constantes */
+let editConst=null;$("kFecha").value=hoy();$("kHora").value=ahora();
+function pintarConst(){
+const items=[...datos.constantes].sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+let html="",diaActual="";
+if(!items.length)html=`<div class="tarjeta vacio">Aún no hay registros de constantes.</div>`;
+for(const x of items){
+if(x.fecha!==diaActual){diaActual=x.fecha;html+=`<h3 style="margin:18px 4px 4px">${fmtFecha(x.fecha)}</h3>`}
+html+=`<div class="tarjeta item"><p><strong>🕐 ${esc(x.hora||"")}</strong>
+${x.sis||x.dia?` · Tensión <strong>${esc(x.sis||"–")}/${esc(x.dia||"–")}</strong>`:""}
+${x.pul?` · ❤️ ${esc(x.pul)} lpm`:""}${x.temp?` · 🌡️ ${esc(x.temp)} °C`:""}</p>
+<div class="fila"><button class="secundario" data-editar="${x.id}">✏️ Editar</button>
+<button class="borrar" data-borrar="${x.id}">🗑️ Borrar</button></div></div>`}
+$("listaConst").innerHTML=html;
+conectar($("listaConst"),id=>{const x=datos.constantes.find(k=>k.id===id);editConst=id;
+$("kFecha").value=x.fecha;$("kHora").value=x.hora;$("kSis").value=x.sis;$("kDia").value=x.dia;
+$("kPul").value=x.pul;$("kTemp").value=x.temp;
+$("tituloConst").textContent="Editar registro";$("cancelarConst").style.display="";window.scrollTo(0,0)},
+id=>{datos.constantes=datos.constantes.filter(k=>k.id!==id);guardar();pintarConst();dibujarGrafica()});
+dibujarGrafica()}
+$("cancelarConst").onclick=()=>{editConst=null;["kSis","kDia","kPul","kTemp"].forEach(i=>$(i).value="");
+$("kFecha").value=hoy();$("kHora").value=ahora();
+$("tituloConst").textContent="Nuevo registro";$("cancelarConst").style.display="none"};
+$("guardarConst").onclick=()=>{let x=editConst?datos.constantes.find(k=>k.id===editConst):{id:uid()};
+x.fecha=$("kFecha").value||hoy();x.hora=$("kHora").value||ahora();
+x.sis=$("kSis").value;x.dia=$("kDia").value;x.pul=$("kPul").value;x.temp=$("kTemp").value;
+if(!x.sis&&!x.dia&&!x.pul&&!x.temp){alert("Rellena al menos un valor.");return}
+if(!editConst)datos.constantes.push(x);guardar();$("cancelarConst").onclick();pintarConst()};
+function dibujarGrafica(){
+const c=$("grafica"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);
+const items=[...datos.constantes].sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora)).slice(-30);
+ctx.strokeStyle="#d7e6e0";for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(40,i*44);ctx.lineTo(c.width-10,i*44);ctx.stroke()}
+if(items.length<2){ctx.fillStyle="#5b7670";ctx.font="16px system-ui";
+ctx.fillText("Añade al menos 2 registros para ver la gráfica.",50,110);return}
+const series=[["sis","#c0392b",1],["dia","#2471a3",1],["pul","#0e7c66",1],["temp","#e67e22",3]];
+const max=200,min=0,Y=v=>c.height-20-((v-min)/(max-min))*(c.height-40);
+const X=i=>40+i*(c.width-60)/(items.length-1);
+for(const [k,color,mult] of series){ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.5;ctx.beginPath();let started=false;
+items.forEach((x,i)=>{const v=parseFloat(x[k]);if(isNaN(v))return;const px=X(i),py=Y(v*mult);
+started?ctx.lineTo(px,py):ctx.moveTo(px,py);started=true});ctx.stroke();
+items.forEach((x,i)=>{const v=parseFloat(x[k]);if(isNaN(v))return;
+ctx.beginPath();ctx.arc(X(i),Y(v*mult),3.5,0,7);ctx.fill()})}
+ctx.fillStyle="#5b7670";ctx.font="13px system-ui";
+ctx.fillText(fmtFecha(items[0].fecha),40,c.height-4);
+const ult=fmtFecha(items[items.length-1].fecha);ctx.fillText(ult,c.width-10-ctx.measureText(ult).width,c.height-4)}
+
+/* Exportar / importar */
+$("exportar").onclick=async()=>{
+const copia={app:"mi-salud",version:1,exportado:new Date().toISOString(),datos,fotos:await todasFotos()};
+const a=document.createElement("a");
+a.href=URL.createObjectURL(new Blob([JSON.stringify(copia)],{type:"application/json"}));
+a.download="mi-salud-copia-"+hoy()+".json";a.click();URL.revokeObjectURL(a.href)};
+$("importar").onchange=e=>{const f=e.target.files[0];if(!f)return;
+f.text().then(async t=>{try{const copia=JSON.parse(t);
+if(copia.app!=="mi-salud"||!copia.datos)throw new Error("formato");
+if(!confirm("Importar reemplazará todos los datos actuales. ¿Seguir?"))return;
+datos=copia.datos;guardar();
+for(const [id,src] of Object.entries(copia.fotos||{}))await fotoGuardar(id,src);
+alert("✅ Copia importada. La app se recargará.");location.reload()}
+catch(err){alert("❌ Ese archivo no es una copia válida de Mi Salud.")}})};
+
+
+/* Sincronización opcional con Supabase (API REST, sin dependencias) */
+let syncCfg=null;try{syncCfg=JSON.parse(localStorage.getItem("mi-salud-sync")||"null")}catch(e){}
+let autoSyncTimer=null,subiendo=false;
+const guardarSyncCfg=()=>{if(syncCfg)localStorage.setItem("mi-salud-sync",JSON.stringify(syncCfg));else localStorage.removeItem("mi-salud-sync");pintarSync()};
+function pintarSync(){
+ const conectado=!!(syncCfg&&syncCfg.accessToken);
+ $("sSalir").style.display=conectado?"":"none";
+ if(syncCfg){$("sUrl").value=syncCfg.url||"";$("sAnon").value=syncCfg.anonKey||"";$("sEmail").value=syncCfg.email||"";$("sAuto").checked=syncCfg.automatica!==false}
+ $("syncEstado").innerHTML=conectado?`✅ Conectado como <strong>${esc(syncCfg.email)}</strong>${syncCfg.ultimaSync?`<br>Última sincronización: ${new Date(syncCfg.ultimaSync).toLocaleString("es-ES")}`:""}`:"🔒 Sin conectar: tus datos están solo en este dispositivo.";
+}
+async function peticionSync(cfg,ruta,init={}){
+ const res=await fetch(cfg.url.replace(/\/+$/,"")+ruta,{...init,headers:{apikey:cfg.anonKey,"Content-Type":"application/json",...(init.token?{Authorization:"Bearer "+init.token}:{}),...(init.headers||{})}});
+ const texto=await res.text();let cuerpo=null;try{cuerpo=texto?JSON.parse(texto):null}catch(e){cuerpo=texto}
+ if(!res.ok)throw new Error((cuerpo&&(cuerpo.msg||cuerpo.message||cuerpo.error_description))||("Error "+res.status));
+ return cuerpo;
+}
+function sesionSync(url,anonKey,email,r){
+ if(!r||!r.access_token||!r.user||!r.user.id)throw new Error("Cuenta creada, pero falta confirmar el correo. Revisa tu bandeja de entrada y luego inicia sesión.");
+ return {url,anonKey,email,accessToken:r.access_token,refreshToken:r.refresh_token||"",userId:r.user.id,automatica:$("sAuto").checked,ultimaSync:null};
+}
+async function refrescarSync(){
+ try{await peticionSync(syncCfg,"/auth/v1/user",{token:syncCfg.accessToken});return}
+ catch(e){if(!syncCfg.refreshToken)throw new Error("Sesión caducada. Vuelve a iniciar sesión.");
+  const r=await peticionSync(syncCfg,"/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:syncCfg.refreshToken})});
+  syncCfg.accessToken=r.access_token;syncCfg.refreshToken=r.refresh_token||syncCfg.refreshToken;guardarSyncCfg()}
+}
+async function copiaCompleta(){return {app:"mi-salud",version:1,exportado:new Date().toISOString(),datos,fotos:await todasFotos()}}
+async function subirSync(silencioso){
+ if(!syncCfg||!syncCfg.accessToken||subiendo)return;subiendo=true;
+ try{await refrescarSync();const copia=await copiaCompleta();
+  await peticionSync(syncCfg,"/rest/v1/mi_salud_copias",{method:"POST",token:syncCfg.accessToken,headers:{Prefer:"resolution=merge-duplicates"},
+   body:JSON.stringify({user_id:syncCfg.userId,datos:copia,actualizado:new Date().toISOString()})});
+  syncCfg.ultimaSync=new Date().toISOString();guardarSyncCfg();
+  if(!silencioso)$("sMensaje").textContent="✅ Copia completa guardada en la nube ("+Object.keys(copia.fotos).length+" fotos incluidas).";
+ }catch(e){if(!silencioso)$("sMensaje").textContent="❌ No se pudo subir: "+e.message}
+ finally{subiendo=false}
+}
+function programarAutoSync(){
+ if(!syncCfg||!syncCfg.accessToken||syncCfg.automatica===false)return;
+ clearTimeout(autoSyncTimer);autoSyncTimer=setTimeout(()=>subirSync(true),2500);
+}
+function leerFormularioSync(){
+ const url=$("sUrl").value.trim(),anonKey=$("sAnon").value.trim(),email=$("sEmail").value.trim(),password=$("sPass").value;
+ if(!url||!anonKey||!email||!password)throw new Error("Rellena URL, clave anon, correo y contraseña.");
+ return {url,anonKey,email,password};
+}
+$("sCrear").onclick=async()=>{try{const f=leerFormularioSync();
+ const r=await peticionSync(f,"/auth/v1/signup",{method:"POST",body:JSON.stringify({email:f.email,password:f.password})});
+ syncCfg=sesionSync(f.url,f.anonKey,f.email,r);guardarSyncCfg();$("sPass").value="";
+ $("sMensaje").textContent="✅ Cuenta creada. Subiendo tu primera copia…";await subirSync(false);
+}catch(e){$("sMensaje").textContent="❌ "+e.message}};
+$("sEntrar").onclick=async()=>{try{const f=leerFormularioSync();
+ const r=await peticionSync(f,"/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:f.email,password:f.password})});
+ syncCfg=sesionSync(f.url,f.anonKey,f.email,r);guardarSyncCfg();$("sPass").value="";
+ $("sMensaje").textContent="✅ Sesión iniciada. Puedes subir o bajar tu copia.";
+}catch(e){$("sMensaje").textContent="❌ "+e.message}};
+$("sSalir").onclick=()=>{if(confirm("¿Desconectar la sincronización? Tus datos locales se quedan en este dispositivo.")){syncCfg=null;guardarSyncCfg();$("sMensaje").textContent="Desconectado. Mi Salud sigue en local."}};
+$("sAuto").onchange=()=>{if(syncCfg){syncCfg.automatica=$("sAuto").checked;guardarSyncCfg()}};
+$("sSubir").onclick=()=>{if(!syncCfg||!syncCfg.accessToken){$("sMensaje").textContent="Primero crea la cuenta o inicia sesión.";return}subirSync(false)};
+$("sBajar").onclick=async()=>{
+ if(!syncCfg||!syncCfg.accessToken){$("sMensaje").textContent="Primero crea la cuenta o inicia sesión.";return}
+ try{await refrescarSync();
+  const filas=await peticionSync(syncCfg,"/rest/v1/mi_salud_copias?user_id=eq."+syncCfg.userId+"&select=datos,actualizado",{token:syncCfg.accessToken});
+  if(!Array.isArray(filas)||!filas.length){$("sMensaje").textContent="No hay copia en la nube todavía. Sube primero una desde este dispositivo.";return}
+  const copia=filas[0].datos,fecha=filas[0].actualizado?new Date(filas[0].actualizado).toLocaleString("es-ES"):"";
+  if(!copia||copia.app!=="mi-salud"||!copia.datos)throw new Error("La copia de la nube no es válida.");
+  if(!confirm("Bajar la copia de la nube ("+fecha+") reemplazará todos los datos de este dispositivo. ¿Seguir?"))return;
+  datos=copia.datos;localStorage.setItem("mi-salud",JSON.stringify(datos));
+  for(const [id,src] of Object.entries(copia.fotos||{}))await fotoGuardar(id,src);
+  syncCfg.ultimaSync=new Date().toISOString();guardarSyncCfg();
+  alert("✅ Copia bajada de la nube. La app se recargará.");location.reload();
+ }catch(e){$("sMensaje").textContent="❌ No se pudo bajar: "+e.message}};
+pintarSync();
+
+pintarPruebas();pintarCitas();pintarMed();pintarConst();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
