@@ -37,6 +37,19 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 .con-mic{display:flex;gap:8px;align-items:stretch}.con-mic input,.con-mic textarea{flex:1;min-width:0}
 button.mic{flex:0 0 auto;background:#e3f0eb;color:#0b5c4c;border:1.5px solid #b9d2c9;border-radius:10px;padding:0 16px;font-size:22px;cursor:pointer}
 button.mic.escuchando{background:#c0392b;color:#fff;border-color:#c0392b;animation:pulso 1s infinite}
+.voz-estado{font-size:19px;line-height:1.45;color:#14312a;font-weight:600}
+.permiso-mic{background:#fff7e0;border:4px solid #e8a100;border-radius:16px;padding:18px;margin:14px 0;font-size:21px;line-height:1.45;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.permiso-mic.bloqueado{background:#fdecec;border-color:#c0392b}
+.permiso-mic h3{margin:0 0 10px;font-size:26px;line-height:1.25}
+.permiso-mic ol{margin:12px 0;padding-left:34px}
+.permiso-mic li{margin:12px 0;font-size:21px}
+.permiso-mic .grande{font-size:25px;font-weight:800}
+.dibujo-movil{display:flex;justify-content:center;margin:16px 0}
+.pantalla-movil{width:230px;max-width:100%;border:5px solid #14312a;border-radius:26px;background:#fff;padding:18px 12px;text-align:center;font-size:54px;line-height:1.2}
+.pantalla-movil .pregunta{display:block;font-size:19px;font-weight:700;margin:8px 0 14px}
+.boton-permitir{display:inline-block;background:#0e7c66;color:#fff;border-radius:12px;padding:12px 18px;font-size:22px;font-weight:800}
+.boton-bloquear{display:inline-block;background:#e8e8e8;color:#555;border-radius:12px;padding:12px 14px;font-size:19px;font-weight:700;margin-left:6px}
+button.reintentar-voz{display:block;width:100%;margin-top:16px;background:#0e7c66;color:#fff;border:0;border-radius:14px;padding:18px;font-size:22px;font-weight:800;cursor:pointer}
 @keyframes pulso{50%{opacity:.55}}
 a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10px;padding:12px 16px;font-size:17px;font-weight:700;text-decoration:none}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -84,7 +97,7 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 <section id="tab-citas">
 <div class="tarjeta"><h2 id="tituloCita">Nueva cita</h2>
 <button class="accion" id="dictarCita" style="background:#7d3c98">🎤 Dictar cita por voz</button>
-<p class="muted" id="vozCitaEstado">Pulsa y di, por ejemplo: «Cita con cardiología mañana a las diez y media». Relleno lo que entienda y tú lo revisas antes de guardar. También hay un micrófono 🎤 junto a cada campo.</p>
+<p class="voz-estado" id="vozCitaEstado">Pulsa el botón morado. <strong>Si el móvil te pregunta, pulsa «Permitir».</strong> Después di, por ejemplo: «Cita con cardiología mañana a las diez y media». Relleno lo que entienda y tú lo revisas antes de guardar. También hay un micrófono 🎤 junto a cada campo.</p>
 <label>Con quién</label><div class="con-mic"><input id="cCon" placeholder="Ej.: Dr. García, cardiología"><button class="mic" data-dictar="cCon" aria-label="Dictar con quién" title="Dictar">🎤</button></div>
 <label>Dirección</label><div class="con-mic"><input id="cDir" placeholder="Centro, calle, planta…"><button class="mic" data-dictar="cDir" aria-label="Dictar dirección" title="Dictar">🎤</button></div>
 <div class="dos"><div><label>Fecha</label><input type="date" id="cFecha"></div>
@@ -98,7 +111,7 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 <section id="tab-medicacion">
 <div class="tarjeta"><h2 id="tituloMed">Nueva medicación</h2>
 <button class="accion" id="dictarMed" style="background:#7d3c98">🎤 Dictar medicación por voz</button>
-<p class="muted" id="vozMedEstado">Pulsa y di, por ejemplo: «Tomar enalapril 10 miligramos, un comprimido a las ocho de la mañana y a las ocho de la noche». Relleno lo que entienda y tú lo revisas antes de guardar. También hay un micrófono 🎤 junto a cada campo.</p>
+<p class="voz-estado" id="vozMedEstado">Pulsa el botón morado. <strong>Si el móvil te pregunta, pulsa «Permitir».</strong> Después di, por ejemplo: «Tomar enalapril 10 miligramos, un comprimido a las ocho de la mañana y a las ocho de la noche». Relleno lo que entienda y tú lo revisas antes de guardar. También hay un micrófono 🎤 junto a cada campo.</p>
 <label>Nombre</label><div class="con-mic"><input id="mNombre" placeholder="Ej.: Enalapril"><button class="mic" data-dictar="mNombre" aria-label="Dictar nombre" title="Dictar">🎤</button></div>
 <div class="dos"><div><label>Gramaje / dosis</label><div class="con-mic"><input id="mGramaje" placeholder="Ej.: 10 mg"><button class="mic" data-dictar="mGramaje" aria-label="Dictar gramaje" title="Dictar">🎤</button></div></div>
 <div><label>Cantidad diaria</label><div class="con-mic"><input id="mCantidad" placeholder="Ej.: 1 comprimido"><button class="mic" data-dictar="mCantidad" aria-label="Dictar cantidad" title="Dictar">🎤</button></div></div></div>
@@ -152,7 +165,7 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 <p class="muted">Si cambias citas u horarios, vuelve a descargar e importar el .ics (y borra los eventos antiguos importados para no duplicar avisos).</p>
 <p class="muted"><strong>3. Botón «Añadir a Google Calendar»:</strong> al guardar una cita o medicación (y en cada elemento de las listas) aparece ese botón: abre Google Calendar con título, fecha/hora, lugar y notas ya rellenos; la medicación va como evento diario que se repite. Solo falta pulsar Guardar en Google. La creación 100 % automática, sin tocar nada, requiere conectar tu cuenta de Google a Mi Salud con permiso de calendario, y eso aún no está conectado. Google tampoco deja precargar nuestros recordatorios exactos en ese botón: para los avisos exactos importa el .ics.</p>
 <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="autoIcs2" style="width:auto"> Descargar el .ics automáticamente cada vez que guarde una cita o medicación</label>
-<p class="muted"><strong>🎤 Dictado por voz:</strong> en Citas y Medicación hay botón «Dictar … por voz» y micrófonos junto a los campos. Habla en español, por ejemplo «cita con cardiología mañana a las diez y media»; la app rellena lo que entiende (fecha y hora incluidas) para que lo revises antes de guardar. Necesita un navegador compatible (Chrome en Android) y permiso de micrófono.</p>
+<p class="muted"><strong>🎤 Dictado por voz:</strong> en Citas y Medicación hay botón «Dictar … por voz» y micrófonos junto a los campos. Habla en español, por ejemplo «cita con cardiología mañana a las diez y media»; la app rellena lo que entiende (fecha y hora incluidas) para que lo revises antes de guardar. Al pulsar «Dictar», el móvil pedirá permiso de micrófono automáticamente: solo hay que pulsar <strong>«Permitir»</strong> cuando lo pregunte. Necesita un navegador compatible (Chrome en Android).</p>
 <div class="fila"><button class="accion" id="probarAlarma2" style="width:auto;margin-top:0">🔔 Probar alarma ahora</button>
 <button class="parar-junto" id="pararAlarmaBtn2" style="display:none">🛑 Parar</button>
 <button class="secundario" id="activarNotif2">🔔 Activar notificaciones</button>
@@ -589,34 +602,101 @@ function reconocimientoVoz(){
  if(!SR)return null;
  const rec=new SR();rec.lang="es-ES";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
  return rec}
-let dictandoAhora=null;
-function dictar(estadoEl,boton,alTexto){
+let dictandoAhora=null,preparandoVoz=false;
+function quitarPanelVoz(estadoEl){
+ if(estadoEl&&estadoEl._panelVoz){estadoEl._panelVoz.remove();estadoEl._panelVoz=null}}
+function panelVoz(estadoEl,html,bloqueado){
+ quitarPanelVoz(estadoEl);
+ const panel=document.createElement("div");
+ panel.className="permiso-mic"+(bloqueado?" bloqueado":"");
+ panel.setAttribute("role","alert");
+ panel.innerHTML=html;
+ if(estadoEl&&estadoEl.parentNode)estadoEl.parentNode.insertBefore(panel,estadoEl.nextSibling);
+ else $("bannerAvisos").appendChild(panel);
+ if(estadoEl)estadoEl._panelVoz=panel;
+ panel.scrollIntoView({behavior:"smooth",block:"center"});
+ return panel}
+const DIBUJO_PERMITIR='<div class="dibujo-movil" aria-hidden="true"><div class="pantalla-movil">🎤<span class="pregunta">¿Permitir usar el micrófono?</span><span class="boton-permitir">Permitir</span><span class="boton-bloquear">Bloquear</span></div></div>';
+function mostrarEsperaPermiso(estadoEl){
+ if(estadoEl)estadoEl.textContent="🎤 Un momento…";
+ panelVoz(estadoEl,"<h3>🎤 Pulsa «Permitir» cuando el móvil te lo pregunte</h3>"+
+  DIBUJO_PERMITIR+
+  '<p class="grande">Toca el botón verde «Permitir».</p>'+
+  "<p>Si no sale ninguna pregunta, espera un momento: empezará a escuchar solo.</p>")}
+function mostrarMicrofonoBloqueado(estadoEl,reintentar){
+ if(estadoEl)estadoEl.textContent="⛔ El micrófono está bloqueado para Mi Salud.";
+ const panel=panelVoz(estadoEl,"<h3>⛔ El micrófono está bloqueado</h3>"+
+  DIBUJO_PERMITIR+
+  '<p class="grande">Hay que permitirlo una vez. Haz esto, despacio:</p>'+
+  "<ol>"+
+  "<li>Toca el <strong>candado 🔒</strong> que hay arriba, junto a la dirección de la página.<br>Si no ves la dirección, toca los <strong>tres puntos ⋮</strong> de arriba.</li>"+
+  "<li>Toca <strong>«Permisos»</strong> o <strong>«Ajustes del sitio»</strong>.</li>"+
+  "<li>Donde pone <strong>«Micrófono»</strong>, elige <strong>«Permitir»</strong>.</li>"+
+  "<li>Vuelve a Mi Salud y pulsa el botón verde de abajo.</li>"+
+  "</ol>"+
+  "<p>Si Mi Salud está instalada como app y no ves el candado: abre <strong>Ajustes del móvil → Aplicaciones → Chrome</strong> (o Mi Salud) <strong>→ Permisos → Micrófono → Permitir</strong>.</p>"+
+  '<button class="reintentar-voz" type="button">🎤 Ya lo he permitido. Volver a intentarlo</button>',true);
+ panel.querySelector(".reintentar-voz").onclick=()=>{quitarPanelVoz(estadoEl);reintentar()}}
+async function pedirPermisoMicrofono(estadoEl){
+ /* Dispara el aviso del navegador automáticamente, sin ir a ajustes.
+    Solo si ya estaba bloqueado getUserMedia rechaza sin preguntar. */
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return "sin-api";
+ try{
+  if(navigator.permissions&&navigator.permissions.query){
+   const estado=await navigator.permissions.query({name:"microphone"});
+   if(estado.state==="denied")return "bloqueado";
+   if(estado.state==="granted")return "ok"}}
+ catch(e){/* algunos navegadores no admiten consultar «microphone»: seguimos */}
+ mostrarEsperaPermiso(estadoEl);
+ try{
+  const flujo=await navigator.mediaDevices.getUserMedia({audio:true});
+  flujo.getTracks().forEach(pista=>pista.stop());
+  await new Promise(r=>setTimeout(r,150));
+  return "ok"}
+ catch(e){
+  if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))return "bloqueado";
+  if(e&&(e.name==="NotFoundError"||e.name==="OverconstrainedError"))return "sin-microfono";
+  return "error"}}
+async function dictar(estadoEl,boton,alTexto){
  const rec=reconocimientoVoz();
  if(!rec||!window.isSecureContext){
   if(estadoEl)estadoEl.textContent=MENSAJE_SIN_VOZ;
-  mostrarBanner("🎤 Dictado no disponible",MENSAJE_SIN_VOZ);return}
- if(dictandoAhora){try{dictandoAhora.stop()}catch(e){}}
- dictandoAhora=rec;let textoFinal="";
- if(boton)boton.classList.add("escuchando");
- if(estadoEl)estadoEl.textContent="🎤 Escuchando… habla ahora. Al terminar, revisa lo rellenado antes de guardar.";
- rec.onresult=e=>{let parcial="";
-  for(const r of e.results){if(r.isFinal)textoFinal+=r[0].transcript;else parcial+=r[0].transcript}
-  if(estadoEl)estadoEl.textContent="🎤 "+(textoFinal+parcial)};
- rec.onerror=e=>{
-  const msgs={"not-allowed":"⛔ Micrófono bloqueado: da permiso de micrófono a esta página en los ajustes del navegador y vuelve a intentarlo.",
-   "service-not-allowed":"⛔ El navegador no permite el dictado aquí. Prueba con Chrome en Android.",
-   "no-speech":"No te he oído. Pulsa el micrófono y habla cerca del móvil.",
-   "audio-capture":"No se encontró micrófono en este dispositivo.",
-   "network":"El dictado necesita conexión a internet en este navegador. Revisa la conexión y reinténtalo."};
-  if(estadoEl)estadoEl.textContent=msgs[e.error]||("No se pudo dictar ("+e.error+"). Inténtalo de nuevo.")};
- rec.onend=()=>{
-  if(boton)boton.classList.remove("escuchando");
-  if(dictandoAhora===rec)dictandoAhora=null;
-  const texto=textoFinal.trim();
-  if(texto)alTexto(texto);
-  else if(estadoEl&&estadoEl.textContent.startsWith("🎤 Escuchando"))
-   estadoEl.textContent="No se entendió nada. Pulsa el micrófono e inténtalo de nuevo, hablando despacio."};
- try{rec.start()}catch(e){if(estadoEl)estadoEl.textContent="No se pudo empezar a escuchar. Inténtalo de nuevo."}}
+  panelVoz(estadoEl,"<h3>🎤 Dictado no disponible</h3><p>"+esc(MENSAJE_SIN_VOZ)+"</p>",true);return}
+ if(preparandoVoz)return;
+ if(dictandoAhora){try{dictandoAhora.stop()}catch(e){}return}
+ preparandoVoz=true;
+ try{
+  const permiso=await pedirPermisoMicrofono(estadoEl);
+  if(permiso==="bloqueado"){
+   mostrarMicrofonoBloqueado(estadoEl,()=>dictar(estadoEl,boton,alTexto));return}
+  if(permiso==="sin-microfono"){
+   quitarPanelVoz(estadoEl);
+   if(estadoEl)estadoEl.textContent="🎤 No se encontró micrófono en este dispositivo.";return}
+  quitarPanelVoz(estadoEl);
+  dictandoAhora=rec;let textoFinal="";
+  if(boton)boton.classList.add("escuchando");
+  if(estadoEl)estadoEl.textContent="🎤 Escuchando… habla ahora. Al terminar, revisa lo rellenado antes de guardar.";
+  rec.onresult=e=>{let parcial="";
+   for(const r of e.results){if(r.isFinal)textoFinal+=r[0].transcript;else parcial+=r[0].transcript}
+   if(estadoEl)estadoEl.textContent="🎤 "+(textoFinal+parcial)};
+  rec.onerror=e=>{
+   if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+    mostrarMicrofonoBloqueado(estadoEl,()=>dictar(estadoEl,boton,alTexto));return}
+   const msgs={"no-speech":"No te he oído. Pulsa el micrófono y habla cerca del móvil.",
+    "audio-capture":"No se encontró micrófono en este dispositivo.",
+    "network":"El dictado necesita conexión a internet en este navegador. Revisa la conexión y reinténtalo."};
+   if(estadoEl)estadoEl.textContent=msgs[e.error]||("No se pudo dictar ("+e.error+"). Inténtalo de nuevo.")};
+  rec.onend=()=>{
+   if(boton)boton.classList.remove("escuchando");
+   if(dictandoAhora===rec)dictandoAhora=null;
+   const texto=textoFinal.trim();
+   if(texto)alTexto(texto);
+   else if(estadoEl&&estadoEl.textContent.startsWith("🎤 Escuchando"))
+    estadoEl.textContent="No se entendió nada. Pulsa el micrófono e inténtalo de nuevo, hablando despacio."};
+  try{rec.start()}
+  catch(e){dictandoAhora=null;if(boton)boton.classList.remove("escuchando");
+   if(estadoEl)estadoEl.textContent="No se pudo empezar a escuchar. Inténtalo de nuevo."}}
+ finally{preparandoVoz=false}}
 function estadoVozDe(campoId){return $(campoId.startsWith("m")?"vozMedEstado":"vozCitaEstado")}
 document.querySelectorAll("[data-dictar]").forEach(b=>b.onclick=()=>{
  const campo=$(b.dataset.dictar);
