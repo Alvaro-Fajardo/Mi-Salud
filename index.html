@@ -44,11 +44,6 @@ button.mic.escuchando{background:#c0392b;color:#fff;border-color:#c0392b;animati
 .permiso-mic ol{margin:12px 0;padding-left:34px}
 .permiso-mic li{margin:12px 0;font-size:21px}
 .permiso-mic .grande{font-size:25px;font-weight:800}
-.dibujo-movil{display:flex;justify-content:center;margin:16px 0}
-.pantalla-movil{width:230px;max-width:100%;border:5px solid #14312a;border-radius:26px;background:#fff;padding:18px 12px;text-align:center;font-size:54px;line-height:1.2}
-.pantalla-movil .pregunta{display:block;font-size:19px;font-weight:700;margin:8px 0 14px}
-.boton-permitir{display:inline-block;background:#0e7c66;color:#fff;border-radius:12px;padding:12px 18px;font-size:22px;font-weight:800}
-.boton-bloquear{display:inline-block;background:#e8e8e8;color:#555;border-radius:12px;padding:12px 14px;font-size:19px;font-weight:700;margin-left:6px}
 button.reintentar-voz{display:block;width:100%;margin-top:16px;background:#0e7c66;color:#fff;border:0;border-radius:14px;padding:18px;font-size:22px;font-weight:800;cursor:pointer}
 @keyframes pulso{50%{opacity:.55}}
 a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10px;padding:12px 16px;font-size:17px;font-weight:700;text-decoration:none}
@@ -616,17 +611,14 @@ function panelVoz(estadoEl,html,bloqueado){
  if(estadoEl)estadoEl._panelVoz=panel;
  panel.scrollIntoView({behavior:"smooth",block:"center"});
  return panel}
-const DIBUJO_PERMITIR='<div class="dibujo-movil" aria-hidden="true"><div class="pantalla-movil">🎤<span class="pregunta">¿Permitir usar el micrófono?</span><span class="boton-permitir">Permitir</span><span class="boton-bloquear">Bloquear</span></div></div>';
 function mostrarEsperaPermiso(estadoEl){
  if(estadoEl)estadoEl.textContent="🎤 Un momento…";
- panelVoz(estadoEl,"<h3>🎤 Pulsa «Permitir» cuando el móvil te lo pregunte</h3>"+
-  DIBUJO_PERMITIR+
-  '<p class="grande">Toca el botón verde «Permitir».</p>'+
-  "<p>Si no sale ninguna pregunta, espera un momento: empezará a escuchar solo.</p>")}
+ panelVoz(estadoEl,"<h3>🎤 Espera el aviso real del móvil</h3>"+
+  '<p class="grande">Cuando salga el aviso del móvil, pulsa «Permitir» allí.</p>'+
+  "<p>Este cartel de Mi Salud no tiene botones: solo hay que esperar el aviso del móvil. Si no sale ninguna pregunta, espera un momento: empezará a escuchar solo.</p>")}
 function mostrarMicrofonoBloqueado(estadoEl,reintentar){
  if(estadoEl)estadoEl.textContent="⛔ El micrófono está bloqueado para Mi Salud.";
  const panel=panelVoz(estadoEl,"<h3>⛔ El micrófono está bloqueado</h3>"+
-  DIBUJO_PERMITIR+
   '<p class="grande">Hay que permitirlo una vez. Haz esto, despacio:</p>'+
   "<ol>"+
   "<li>Toca el <strong>candado 🔒</strong> que hay arriba, junto a la dirección de la página.<br>Si no ves la dirección, toca los <strong>tres puntos ⋮</strong> de arriba.</li>"+
