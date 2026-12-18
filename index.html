@@ -27,6 +27,8 @@ button.borrar{background:#fdecec;color:#a11;border:0;border-radius:10px;padding:
 .item img{max-width:100%;border-radius:10px;margin-top:8px}
 .aviso{background:#fff7e0;border:1.5px solid #e8c95a;border-radius:12px;padding:12px 14px;font-size:15px;margin:12px 0}
 .vacio{text-align:center;color:#5b7670;padding:24px 8px}
+.alerta-grande{background:#fdecec;border:3px solid #c0392b;color:#7b1410;border-radius:14px;padding:16px;margin:12px 0;font-size:19px;font-weight:700}
+.ok-grande{background:#e6f6ef;border:2px solid #0e7c66;color:#0b5c4c;border-radius:14px;padding:14px;margin:12px 0;font-size:17px;font-weight:700}
 canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 .leyenda{font-size:14px;margin:6px 2px}.leyenda span{margin-right:14px}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -116,6 +118,7 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 <p><strong>💊 Medicación:</strong> aviso <strong>10 minutos antes</strong> de cada toma.</p>
 <p><strong>🔊 Alarma fuerte:</strong> suenan 6 pitidos largos con vibración y se repite cada 30 segundos hasta que pulses <strong>«Ya lo he visto»</strong> en el aviso.</p>
 <p class="muted">Con la app cerrada del todo, el aviso puede no sonar hasta abrirla: para eso descarga las alarmas para el calendario (.ics) e impórtalas.</p>
+<div class="alerta-grande">⚠️ IMPORTANTE: si no das permiso de notificaciones y no exportas/importas las alarmas al calendario (.ics), el móvil NO sonará con la app cerrada.</div>
 <div id="estadoNotif" class="muted"></div>
 <div class="fila"><button class="accion" id="probarAlarma" style="width:auto;margin-top:0">🔔 Probar alarma ahora</button>
 <button class="secundario" id="activarNotif">🔔 Activar notificaciones</button>
@@ -258,7 +261,7 @@ $("guardarCita").onclick=()=>{let x=editCita?datos.citas.find(c=>c.id===editCita
 x.con=$("cCon").value.trim();x.dir=$("cDir").value.trim();x.fecha=$("cFecha").value||hoy();
 x.hora=$("cHora").value;x.notas=$("cNotas").value.trim();
 if(!editCita)datos.citas.push(x);guardar();$("cancelarCita").onclick();pintarCitas();
-try{if(!avisarSiCitaCercana(x))comprobarAvisos()}catch(e){}};
+localStorage.setItem("mi-salud-ics-pendiente","1");try{if(!avisarSiCitaCercana(x))comprobarAvisos()}catch(e){}avisoGuardadoSinAlarmas()};
 
 /* Medicación */
 let editMed=null;
@@ -278,7 +281,7 @@ $("guardarMed").onclick=()=>{if(!$("mNombre").value.trim()){alert("Escribe el no
 let x=editMed?datos.medicacion.find(m=>m.id===editMed):{id:uid()};
 x.nombre=$("mNombre").value.trim();x.gramaje=$("mGramaje").value.trim();x.cantidad=$("mCantidad").value.trim();
 x.horarios=$("mHorarios").value.trim();x.notas=$("mNotas").value.trim();
-if(!editMed)datos.medicacion.push(x);guardar();$("cancelarMed").onclick();pintarMed()};
+if(!editMed)datos.medicacion.push(x);guardar();$("cancelarMed").onclick();pintarMed();localStorage.setItem("mi-salud-ics-pendiente","1");try{comprobarAvisos()}catch(e){}avisoGuardadoSinAlarmas()};
 
 /* Constantes */
 let editConst=null;$("kFecha").value=hoy();$("kHora").value=ahora();
@@ -420,8 +423,13 @@ pintarSync();
 /* ===== Alarmas: citas (-2d, -1d, -3h) y medicación (-10 min) ===== */
 const AVISOS_CITA=[{min:2*24*60,txt:"2 días antes"},{min:24*60,txt:"1 día antes"},{min:3*60,txt:"3 horas antes"}];
 const fmtFechaHora=d=>d.toLocaleString("es-ES",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-function horariosMed(x){const m=String(x.horarios||"").match(/([01]?\d|2[0-3])[:.]([0-5]\d)/g)||[];
- return [...new Set(m.map(h=>{const[a,b]=h.split(/[:.]/);return a.padStart(2,"0")+":"+b}))].sort()}
+function horariosMed(x){const txt=String(x.horarios||"");const out=[];
+ const re=/(\d{1,2})\s*[:.,hH]\s*([0-5]\d)?\s*(a\.?\s*m\.?|p\.?\s*m\.?)?/g;let m;
+ while((m=re.exec(txt))){let hh=+m[1];const mm=m[2]||"00",ap=(m[3]||"").toLowerCase().replace(/[\s.]/g,"");
+  if(ap==="pm"&&hh<12)hh+=12;if(ap==="am"&&hh===12)hh=0;
+  if(hh>23)continue;out.push(String(hh).padStart(2,"0")+":"+mm)}
+ return [...new Set(out)].sort()}
+const fechaLocal=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function generarAvisos(diasMed=14){
  const ahoraMs=Date.now(),out=[];
  for(const c of datos.citas){if(!c.fecha)continue;
@@ -432,11 +440,20 @@ function generarAvisos(diasMed=14){
  for(const m of datos.medicacion){for(const h of horariosMed(m)){
   for(let d=-1;d<diasMed;d++){const ev=new Date();ev.setDate(ev.getDate()+d);
    const[hh,mm]=h.split(":");ev.setHours(+hh,+mm,0,0);
-   out.push({clave:`med:${m.id}:${h}:${ev.toISOString().slice(0,10)}`,cuando:new Date(ev.getTime()-10*60000),evento:ev,tipo:"med",
-    titulo:"💊 Medicación en 10 minutos",
+   out.push({clave:`med:${m.id}:${h}:${fechaLocal(ev)}`,cuando:new Date(ev.getTime()-10*60000),evento:ev,tipo:"med",
+    titulo:Date.now()>=ev.getTime()?"💊 Medicación: ya es la hora de la toma":"💊 Medicación en 10 minutos",
     cuerpo:`${m.nombre}${m.gramaje?" "+m.gramaje:""} a las ${h}${m.cantidad?" · "+m.cantidad:""}${m.notas?" · "+m.notas:""}`})}}}
  return out.sort((a,b)=>a.cuando-b.cuando)}
 function avisosDados(){try{return JSON.parse(localStorage.getItem("mi-salud-avisos-dados")||"{}")}catch(e){return{}}}
+/* Migración v6: antes un aviso de medicación se marcaba «dado» en cuanto se
+   intentaba mostrar, aunque no sonara ni se confirmara; así al reabrir ya no
+   volvía a salir. Se limpian una sola vez esos registros de medicación: la
+   ventana de aviso vencido (hasta 1 h después de la toma) limita lo que puede
+   resurgir a lo reciente. Desde ahora solo se marca al pulsar «Ya lo he visto». */
+try{if(!localStorage.getItem("mi-salud-avisos-confirmados-v1")){
+ const d0=avisosDados();for(const k in d0)if(k.startsWith("med:"))delete d0[k];
+ localStorage.setItem("mi-salud-avisos-dados",JSON.stringify(d0));
+ localStorage.setItem("mi-salud-avisos-confirmados-v1","1")}}catch(e){}
 function marcarDado(clave){const d=avisosDados();d[clave]=Date.now();
  const limite=Date.now()-90*864e5;for(const k in d)if(d[k]<limite)delete d[k];
  localStorage.setItem("mi-salud-avisos-dados",JSON.stringify(d))}
@@ -450,6 +467,13 @@ async function mostrarNotificacion(titulo,cuerpo,clave){
 const PATRON_VIBRACION=[700,200,700,200,700,200,1200];
 function vibrar(){try{if(navigator.vibrate)navigator.vibrate(PATRON_VIBRACION)}catch(e){}}
 let audioCtx=null,ultimoSonidoAlarma=0;
+/* Los navegadores bloquean el sonido sin un toque previo: desbloquear el audio
+   en el primer toque/tecla y, si hay una alarma esperando, hacerla sonar entonces. */
+function desbloquearAudio(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==="suspended")audioCtx.resume();
+ if(alarmasActivas.size){ultimoSonidoAlarma=0;sonarAlarma();vibrar()}}catch(e){}}
+document.addEventListener("pointerdown",desbloquearAudio);
+document.addEventListener("keydown",desbloquearAudio);
 /* Alarma fuerte: 6 pitidos largos alternando dos tonos claros, a volumen máximo
    (con compresor para que no distorsione). Si varias alarmas coinciden, no se solapan. */
 function sonarAlarma(){
@@ -469,19 +493,24 @@ function sonarAlarma(){
  }catch(e){}}
 /* Alarmas activas: suenan/vibran al momento y se repiten cada 30 s hasta que
    Alvaro pulsa «Ya lo he visto» (máx. 20 repeticiones = 10 minutos). */
-const alarmasActivas=new Map();let alarmaSeq=0;
+const alarmasActivas=new Map();let alarmaSeq=0;const clavesEnPantalla=new Set();
 function pararAlarma(id){const a=alarmasActivas.get(id);if(!a)return;
  clearTimeout(a.timer);alarmasActivas.delete(id);
  try{if(navigator.vibrate&&!alarmasActivas.size)navigator.vibrate(0)}catch(e){}}
-function mostrarBanner(titulo,cuerpo,claveAlarma){
+function mostrarBanner(titulo,cuerpo,claveAlarma,alConfirmar){
  const banner=document.createElement("div");banner.className="aviso";
  const esAlarma=claveAlarma!==undefined;
  banner.innerHTML=`<strong>${esc(titulo)}</strong><br>${esc(cuerpo)} <button class="secundario" style="float:right">${esAlarma?"Ya lo he visto":"Vale"}</button>`;
  $("bannerAvisos").appendChild(banner);window.scrollTo(0,0);
  if(!esAlarma){banner.querySelector("button").onclick=()=>banner.remove();return banner}
  const id=++alarmaSeq,estado={timer:null,repeticiones:0};
- alarmasActivas.set(id,estado);
- banner.querySelector("button").onclick=()=>{pararAlarma(id);banner.remove()};
+ alarmasActivas.set(id,estado);clavesEnPantalla.add(claveAlarma);
+ banner.querySelector("button").onclick=()=>{pararAlarma(id);clavesEnPantalla.delete(claveAlarma);
+  /* Solo al confirmar se marca dado: si se cierra sin confirmar, al reabrir
+     dentro de la ventana el aviso vuelve a sonar y mostrarse. */
+  if(/^(med|cita):/.test(claveAlarma))marcarDado(claveAlarma);
+  if(alConfirmar)alConfirmar();
+  banner.remove();pintarAvisos()};
  const sonarYNotificar=()=>{sonarAlarma();vibrar();
   if(typeof Notification!=="undefined"&&Notification.permission==="granted")
    mostrarNotificacion(titulo,cuerpo,claveAlarma)};
@@ -499,24 +528,29 @@ function comprobarAvisos(){
    ahoraMs<=(a.tipo==="cita"?a.evento.getTime():a.evento.getTime()+60*60000));
  // Si al abrir hay varios avisos atrasados de la misma cita, solo el más reciente.
  const ultimaPorCita={};for(const a of debidos)if(a.tipo==="cita")ultimaPorCita[a.clave.split(":")[1]]=a.clave;
- // Los avisos atrasados de una misma cita que no se muestran se marcan dados para no repetirlos.
- for(const a of debidos)if(a.tipo==="cita"&&ultimaPorCita[a.clave.split(":")[1]]!==a.clave)marcarDado(a.clave);
  debidos=debidos.filter(a=>a.tipo!=="cita"||ultimaPorCita[a.clave.split(":")[1]]===a.clave);
- for(const a of debidos){marcarDado(a.clave);mostrarBanner(a.titulo,a.cuerpo,a.clave)}
+ // No marcar dados aquí: solo se marcan cuando Alvaro pulsa «Ya lo he visto».
+ for(const a of debidos)if(!clavesEnPantalla.has(a.clave))mostrarBanner(a.titulo,a.cuerpo,a.clave);
  pintarAvisos()}
 function pintarAvisos(){
  const ahoraMs=Date.now(),dados=avisosDados();
- const proximos=generarAvisos(14).filter(a=>a.cuando.getTime()>ahoraMs).slice(0,30);
+ const vencidos=generarAvisos(3).filter(a=>!dados[a.clave]&&a.cuando.getTime()<=ahoraMs&&
+  ahoraMs<=(a.tipo==="cita"?a.evento.getTime():a.evento.getTime()+60*60000));
+ const proximos=[...vencidos,...generarAvisos(14).filter(a=>a.cuando.getTime()>ahoraMs)].slice(0,30);
  const el=$("listaAvisos");if(!el)return;
  el.innerHTML=proximos.length?proximos.map(a=>`<div class="tarjeta item">
-  <h3>${esc(a.titulo)}</h3><p>🔔 Aviso: <strong>${fmtFechaHora(a.cuando)}</strong></p>
+  <h3>${esc(a.titulo)}${a.cuando.getTime()<=ahoraMs?" ⚠️ vencido sin confirmar":""}</h3><p>🔔 Aviso: <strong>${fmtFechaHora(a.cuando)}</strong></p>
   <p class="muted">${esc(a.cuerpo)}</p></div>`).join("")
   :`<div class="tarjeta vacio">No hay avisos próximos. Añade una cita o medicación con horarios (08:00, 20:00…).</div>`;
  const est=$("estadoNotif");if(est){
-  if(!(typeof Notification!=="undefined"))est.textContent="Este navegador no admite notificaciones: usa el archivo .ics para el calendario.";
-  else if(Notification.permission==="granted")est.textContent="✅ Notificaciones activadas en este dispositivo.";
-  else if(Notification.permission==="denied")est.textContent="⛔ Notificaciones bloqueadas: actívalas en los ajustes del navegador para esta página, o usa el .ics.";
-  else est.textContent="Pulsa «Activar notificaciones» para recibir los avisos en este dispositivo."}}
+  if(!(typeof Notification!=="undefined")){est.className="alerta-grande";
+   est.innerHTML="⚠️ SIN NOTIFICACIONES: este navegador no las admite. Con la app cerrada la alarma NO sonará. Descarga el .ics de abajo e impórtalo en tu calendario."}
+  else if(Notification.permission==="granted"){est.className="ok-grande";
+   est.innerHTML="✅ Notificaciones activadas. Aun así, con la app cerrada del todo el aviso puede no sonar hasta abrirla: importa también el .ics en tu calendario para estar cubierto."}
+  else if(Notification.permission==="denied"){est.className="alerta-grande";
+   est.innerHTML="⛔ NOTIFICACIONES BLOQUEADAS: así, con la app cerrada la alarma NO sonará. Actívalas en los ajustes del navegador para esta página y/o descarga el .ics de abajo e impórtalo en tu calendario."}
+  else{est.className="alerta-grande";
+   est.innerHTML="⚠️ NOTIFICACIONES SIN ACTIVAR: pulsa «Activar notificaciones» aquí abajo. Sin eso, con la app cerrada la alarma NO sonará; importa también el .ics en tu calendario."}}}
 async function activarNotificaciones(){
  if(!(typeof Notification!=="undefined")){alert("Este navegador no admite notificaciones. Descarga el .ics e impórtalo en tu calendario.");return}
  const p=await Notification.requestPermission();pintarAvisos();
@@ -532,13 +566,12 @@ function avisarSiCitaCercana(c){
  const ev=new Date(c.fecha+"T"+(c.hora||"09:00")+":00");if(isNaN(ev))return false;
  const falta=ev.getTime()-Date.now();
  if(falta<=0||falta>3*3600e3)return false;
- // Marca dados los avisos ya vencidos de esta cita para que no se repitan luego.
- for(const a of AVISOS_CITA)
+ const marcarVencidos=()=>{for(const a of AVISOS_CITA)
   if(ev.getTime()-a.min*60000<=Date.now())
-   marcarDado(`cita:${c.id}:${a.min}:${c.fecha}T${c.hora||"09:00"}`);
+   marcarDado(`cita:${c.id}:${a.min}:${c.fecha}T${c.hora||"09:00"}`)};
  const mins=Math.max(1,Math.round(falta/60000));
  const cuerpo=`${c.con||"Cita"} — ${fmtFechaHora(ev)} (en ${mins} min)${c.dir?" · "+c.dir:""}${c.notas?" · "+c.notas:""}`;
- mostrarBanner("📅 Cita en menos de 3 horas",cuerpo,"cita-cercana-"+c.id+"-"+Date.now());
+ mostrarBanner("📅 Cita en menos de 3 horas",cuerpo,"cita-cercana-"+c.id+"-"+Date.now(),marcarVencidos);
  pintarAvisos();return true}
 async function probarAlarma(){
  mostrarBanner("🔔 Prueba de alarma","Alarma fuerte: 6 pitidos largos con vibración. Se repetirá cada 30 segundos hasta que pulses «Ya lo he visto».","prueba-"+Date.now());
@@ -553,6 +586,23 @@ async function probarAlarma(){
   "El sonido de prueba sí sonó, pero las notificaciones están bloqueadas para esta página. Actívalas en los ajustes del navegador o descarga el .ics para tu calendario.")}
 $("probarAlarma").onclick=probarAlarma;
 
+/* Cartelito al guardar cita/medicación: sin permiso de notificaciones y sin
+   exportar/importar el .ics al calendario, con la app cerrada no sonará. */
+function avisoGuardadoSinAlarmas(){
+ const permiso=(typeof Notification!=="undefined")?Notification.permission:"unsupported";
+ const icsPendiente=localStorage.getItem("mi-salud-ics-pendiente")==="1";
+ if(permiso==="granted"&&!icsPendiente)return;
+ const viejo=$("cartelAlarmas");if(viejo)viejo.remove();
+ const banner=document.createElement("div");banner.className="alerta-grande";banner.id="cartelAlarmas";
+ banner.innerHTML="⚠️ OJO: si no das permiso de notificaciones en Ajustes/Avisos y no exportas e importas las alarmas al calendario (.ics), el móvil NO sonará con la app cerrada."+
+  '<div class="fila"><button class="secundario" data-accion="activar">🔔 Activar notificaciones</button>'+
+  '<button class="secundario" data-accion="ics">📅 Descargar alarmas (.ics)</button>'+
+  '<button class="secundario" data-accion="vale">Vale</button></div>';
+ $("bannerAvisos").appendChild(banner);window.scrollTo(0,0);
+ banner.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.accion==="activar")activarNotificaciones();
+  else if(b.dataset.accion==="ics")descargarIcs();
+  else banner.remove()})}
 /* Exportación .ics con VALARM */
 const icsEsc=s=>String(s??"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
 const icsFecha=d=>{const p=n=>String(n).padStart(2,"0");
@@ -587,7 +637,7 @@ function descargarIcs(){
  if(!nCitas&&!nMed){alert("No hay citas ni medicación con horarios para exportar.");return}
  const a=document.createElement("a");
  a.href=URL.createObjectURL(new Blob([texto],{type:"text/calendar"}));
- a.download="mi-salud-alarmas.ics";a.click();URL.revokeObjectURL(a.href);
+ a.download="mi-salud-alarmas.ics";a.click();URL.revokeObjectURL(a.href);localStorage.removeItem("mi-salud-ics-pendiente");
  $("icsMensaje").textContent=`📅 Archivo descargado con ${nCitas} cita(s) y ${nMed} toma(s) diaria(s). Ábrelo y elige tu app de Calendario para importarlo.`+
   (sinHorario.length?` Sin horario válido (no incluido): ${sinHorario.join(", ")}. Escribe los horarios como 08:00.`:"")}
 $("exportarIcs").onclick=descargarIcs;
