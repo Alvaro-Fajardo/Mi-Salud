@@ -112,9 +112,12 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 
 <section id="tab-avisos">
 <div class="tarjeta"><h2>🔔 Próximos avisos</h2>
-<p class="muted">Citas: aviso 2 días antes, 1 día antes y 3 horas antes. Medicación: aviso 10 minutos antes de cada toma.</p>
+<p><strong>📅 Citas:</strong> aviso <strong>2 días antes</strong>, <strong>1 día antes</strong> y <strong>3 horas antes</strong>. Las citas no avisan 10 minutos antes; si creas una cita para dentro de menos de 3 horas, te avisamos en el momento de guardarla.</p>
+<p><strong>💊 Medicación:</strong> aviso <strong>10 minutos antes</strong> de cada toma.</p>
+<p class="muted">Con la app cerrada del todo, el aviso puede no sonar hasta abrirla: para eso descarga las alarmas para el calendario (.ics) e impórtalas.</p>
 <div id="estadoNotif" class="muted"></div>
-<div class="fila"><button class="secundario" id="activarNotif">🔔 Activar notificaciones</button>
+<div class="fila"><button class="accion" id="probarAlarma" style="width:auto;margin-top:0">🔔 Probar alarma ahora</button>
+<button class="secundario" id="activarNotif">🔔 Activar notificaciones</button>
 <button class="secundario" id="exportarIcs">📅 Descargar alarmas para el calendario (.ics)</button></div>
 <p class="muted" id="icsMensaje"></p></div>
 <div id="listaAvisos"></div>
@@ -252,7 +255,8 @@ $("tituloCita").textContent="Nueva cita";$("cancelarCita").style.display="none"}
 $("guardarCita").onclick=()=>{let x=editCita?datos.citas.find(c=>c.id===editCita):{id:uid()};
 x.con=$("cCon").value.trim();x.dir=$("cDir").value.trim();x.fecha=$("cFecha").value||hoy();
 x.hora=$("cHora").value;x.notas=$("cNotas").value.trim();
-if(!editCita)datos.citas.push(x);guardar();$("cancelarCita").onclick();pintarCitas()};
+if(!editCita)datos.citas.push(x);guardar();$("cancelarCita").onclick();pintarCitas();
+try{if(!avisarSiCitaCercana(x))comprobarAvisos()}catch(e){}};
 
 /* Medicación */
 let editMed=null;
@@ -435,9 +439,30 @@ function marcarDado(clave){const d=avisosDados();d[clave]=Date.now();
  const limite=Date.now()-90*864e5;for(const k in d)if(d[k]<limite)delete d[k];
  localStorage.setItem("mi-salud-avisos-dados",JSON.stringify(d))}
 async function mostrarNotificacion(titulo,cuerpo,clave){
- try{if("serviceWorker" in navigator){const reg=await navigator.serviceWorker.ready;
-   if(reg&&reg.showNotification){await reg.showNotification(titulo,{body:cuerpo,icon:"icon.svg",tag:clave});return}}}catch(e){}
- try{new Notification(titulo,{body:cuerpo,icon:"icon.svg",tag:clave})}catch(e){}}
+ const opc={body:cuerpo,icon:"icon.svg",tag:clave,vibrate:[300,150,300,150,500],requireInteraction:true};
+ try{if("serviceWorker" in navigator){
+   const reg=await Promise.race([navigator.serviceWorker.ready,
+     new Promise(r=>setTimeout(()=>r(null),1500))]);
+   if(reg&&reg.showNotification){await reg.showNotification(titulo,opc);return}}}catch(e){}
+ try{new Notification(titulo,opc)}catch(e){}}
+function vibrar(){try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,500])}catch(e){}}
+let audioCtx=null;
+function sonarAlarma(){
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  const t0=audioCtx.currentTime;
+  [0,0.45,0.9].forEach(dt=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+   o.type="sine";o.frequency.value=880;
+   g.gain.setValueAtTime(0.0001,t0+dt);
+   g.gain.exponentialRampToValueAtTime(0.5,t0+dt+0.03);
+   g.gain.exponentialRampToValueAtTime(0.0001,t0+dt+0.35);
+   o.connect(g);g.connect(audioCtx.destination);o.start(t0+dt);o.stop(t0+dt+0.4)});
+ }catch(e){}}
+function mostrarBanner(titulo,cuerpo){
+ const banner=document.createElement("div");banner.className="aviso";
+ banner.innerHTML=`<strong>${esc(titulo)}</strong><br>${esc(cuerpo)} <button class="secundario" style="float:right">Vale</button>`;
+ banner.querySelector("button").onclick=()=>banner.remove();
+ $("bannerAvisos").appendChild(banner);window.scrollTo(0,0)}
 function comprobarAvisos(){
  const ahoraMs=Date.now(),dados=avisosDados();
  // Vencidos y aún útiles: cita hasta que empieza; medicación hasta 1 h después de la toma.
@@ -448,12 +473,9 @@ function comprobarAvisos(){
  // Los avisos atrasados de una misma cita que no se muestran se marcan dados para no repetirlos.
  for(const a of debidos)if(a.tipo==="cita"&&ultimaPorCita[a.clave.split(":")[1]]!==a.clave)marcarDado(a.clave);
  debidos=debidos.filter(a=>a.tipo!=="cita"||ultimaPorCita[a.clave.split(":")[1]]===a.clave);
- for(const a of debidos){marcarDado(a.clave);
-  const banner=document.createElement("div");banner.className="aviso";
-  banner.innerHTML=`<strong>${esc(a.titulo)}</strong><br>${esc(a.cuerpo)} <button class="secundario" style="float:right">Vale</button>`;
-  banner.querySelector("button").onclick=()=>banner.remove();
-  $("bannerAvisos").appendChild(banner);
-  if("Notification" in window&&Notification.permission==="granted")mostrarNotificacion(a.titulo,a.cuerpo,a.clave)}
+ if(debidos.length){sonarAlarma();vibrar()}
+ for(const a of debidos){marcarDado(a.clave);mostrarBanner(a.titulo,a.cuerpo);
+  if(typeof Notification!=="undefined"&&Notification.permission==="granted")mostrarNotificacion(a.titulo,a.cuerpo,a.clave)}
  pintarAvisos()}
 function pintarAvisos(){
  const ahoraMs=Date.now(),dados=avisosDados();
@@ -464,18 +486,48 @@ function pintarAvisos(){
   <p class="muted">${esc(a.cuerpo)}</p></div>`).join("")
   :`<div class="tarjeta vacio">No hay avisos próximos. Añade una cita o medicación con horarios (08:00, 20:00…).</div>`;
  const est=$("estadoNotif");if(est){
-  if(!("Notification" in window))est.textContent="Este navegador no admite notificaciones: usa el archivo .ics para el calendario.";
+  if(!(typeof Notification!=="undefined"))est.textContent="Este navegador no admite notificaciones: usa el archivo .ics para el calendario.";
   else if(Notification.permission==="granted")est.textContent="✅ Notificaciones activadas en este dispositivo.";
   else if(Notification.permission==="denied")est.textContent="⛔ Notificaciones bloqueadas: actívalas en los ajustes del navegador para esta página, o usa el .ics.";
   else est.textContent="Pulsa «Activar notificaciones» para recibir los avisos en este dispositivo."}}
 async function activarNotificaciones(){
- if(!("Notification" in window)){alert("Este navegador no admite notificaciones. Descarga el .ics e impórtalo en tu calendario.");return}
+ if(!(typeof Notification!=="undefined")){alert("Este navegador no admite notificaciones. Descarga el .ics e impórtalo en tu calendario.");return}
  const p=await Notification.requestPermission();pintarAvisos();
  if(p==="granted"){mostrarNotificacion("🔔 Mi Salud","Notificaciones activadas: citas 2 días, 1 día y 3 horas antes; medicación 10 minutos antes.","prueba-"+Date.now());
   comprobarAvisos()}
  else alert("No se activaron las notificaciones. Puedes usar el archivo .ics en tu calendario.")}
 $("activarNotif").onclick=activarNotificaciones;
 $("activarNotif2").onclick=activarNotificaciones;
+/* Cita creada/editada ya pasada la hora del aviso de 3 horas: avisar al guardarla,
+   sin esperar a la comprobación de cada 30 s ni a reabrir la app. */
+function avisarSiCitaCercana(c){
+ if(!c||!c.fecha)return false;
+ const ev=new Date(c.fecha+"T"+(c.hora||"09:00")+":00");if(isNaN(ev))return false;
+ const falta=ev.getTime()-Date.now();
+ if(falta<=0||falta>3*3600e3)return false;
+ // Marca dados los avisos ya vencidos de esta cita para que no se repitan luego.
+ for(const a of AVISOS_CITA)
+  if(ev.getTime()-a.min*60000<=Date.now())
+   marcarDado(`cita:${c.id}:${a.min}:${c.fecha}T${c.hora||"09:00"}`);
+ const mins=Math.max(1,Math.round(falta/60000));
+ const cuerpo=`${c.con||"Cita"} — ${fmtFechaHora(ev)} (en ${mins} min)${c.dir?" · "+c.dir:""}${c.notas?" · "+c.notas:""}`;
+ sonarAlarma();vibrar();mostrarBanner("📅 Cita en menos de 3 horas",cuerpo);
+ if(typeof Notification!=="undefined"&&Notification.permission==="granted")
+  mostrarNotificacion("📅 Cita en menos de 3 horas",cuerpo,"cita-cercana-"+c.id+"-"+Date.now());
+ pintarAvisos();return true}
+async function probarAlarma(){
+ sonarAlarma();vibrar();
+ mostrarBanner("🔔 Prueba de alarma","Si oyes el pitido y notas la vibración, el sonido funciona en este dispositivo.");
+ if(!(typeof Notification!=="undefined")){
+  mostrarBanner("⚠️ Sin notificaciones","Este navegador no admite notificaciones: descarga el .ics e impórtalo en tu calendario.");return}
+ let p=Notification.permission;
+ if(p==="default")p=await Notification.requestPermission();
+ pintarAvisos();
+ if(p==="granted")mostrarNotificacion("🔔 Prueba de alarma de Mi Salud",
+  "Así te avisaremos: citas 2 días, 1 día y 3 horas antes; medicación 10 minutos antes.","prueba-"+Date.now());
+ else mostrarBanner("⛔ Notificaciones bloqueadas",
+  "El sonido de prueba sí sonó, pero las notificaciones están bloqueadas para esta página. Actívalas en los ajustes del navegador o descarga el .ics para tu calendario.")}
+$("probarAlarma").onclick=probarAlarma;
 
 /* Exportación .ics con VALARM */
 const icsEsc=s=>String(s??"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
