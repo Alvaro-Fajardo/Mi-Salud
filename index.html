@@ -586,17 +586,14 @@ async function probarAlarma(){
   "El sonido de prueba sí sonó, pero las notificaciones están bloqueadas para esta página. Actívalas en los ajustes del navegador o descarga el .ics para tu calendario.")}
 $("probarAlarma").onclick=probarAlarma;
 
-/* Cartelito al guardar cita/medicación: sin permiso de notificaciones y sin
-   exportar/importar el .ics al calendario, con la app cerrada no sonará. */
+/* Cartelito al guardar cita/medicación: sale SIEMPRE, para que no se olvide
+   importar las alarmas al calendario; sin eso, con la app cerrada no sonará. */
 function avisoGuardadoSinAlarmas(){
- const permiso=(typeof Notification!=="undefined")?Notification.permission:"unsupported";
- const icsPendiente=localStorage.getItem("mi-salud-ics-pendiente")==="1";
- if(permiso==="granted"&&!icsPendiente)return;
  const viejo=$("cartelAlarmas");if(viejo)viejo.remove();
  const banner=document.createElement("div");banner.className="alerta-grande";banner.id="cartelAlarmas";
- banner.innerHTML="⚠️ OJO: si no das permiso de notificaciones en Ajustes/Avisos y no exportas e importas las alarmas al calendario (.ics), el móvil NO sonará con la app cerrada."+
-  '<div class="fila"><button class="secundario" data-accion="activar">🔔 Activar notificaciones</button>'+
-  '<button class="secundario" data-accion="ics">📅 Descargar alarmas (.ics)</button>'+
+ banner.innerHTML="⚠️ OJO: para que el móvil suene con la app cerrada, descarga las alarmas (.ics) e impórtalas en tu calendario cada vez que guardes o cambies una cita o medicación. Y da permiso de notificaciones en Ajustes/Avisos."+
+  '<div class="fila"><button class="secundario" data-accion="ics">📅 Descargar alarmas (.ics)</button>'+
+  '<button class="secundario" data-accion="activar">🔔 Activar notificaciones</button>'+
   '<button class="secundario" data-accion="vale">Vale</button></div>';
  $("bannerAvisos").appendChild(banner);window.scrollTo(0,0);
  banner.querySelectorAll("button").forEach(b=>b.onclick=()=>{
