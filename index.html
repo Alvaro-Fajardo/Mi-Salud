@@ -114,6 +114,7 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 <div class="tarjeta"><h2>🔔 Próximos avisos</h2>
 <p><strong>📅 Citas:</strong> aviso <strong>2 días antes</strong>, <strong>1 día antes</strong> y <strong>3 horas antes</strong>. Las citas no avisan 10 minutos antes; si creas una cita para dentro de menos de 3 horas, te avisamos en el momento de guardarla.</p>
 <p><strong>💊 Medicación:</strong> aviso <strong>10 minutos antes</strong> de cada toma.</p>
+<p><strong>🔊 Alarma fuerte:</strong> suenan 6 pitidos largos con vibración y se repite cada 30 segundos hasta que pulses <strong>«Ya lo he visto»</strong> en el aviso.</p>
 <p class="muted">Con la app cerrada del todo, el aviso puede no sonar hasta abrirla: para eso descarga las alarmas para el calendario (.ics) e impórtalas.</p>
 <div id="estadoNotif" class="muted"></div>
 <div class="fila"><button class="accion" id="probarAlarma" style="width:auto;margin-top:0">🔔 Probar alarma ahora</button>
@@ -126,7 +127,8 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 <section id="tab-ajustes">
 <div class="tarjeta"><h2>🔔 Alarmas de citas y medicación</h2>
 <p><strong>Citas:</strong> aviso 2 días antes, 1 día antes y 3 horas antes.<br>
-<strong>Medicación:</strong> aviso 10 minutos antes de cada toma (horarios tipo 08:00 y 20:00).</p>
+<strong>Medicación:</strong> aviso 10 minutos antes de cada toma (horarios tipo 08:00 y 20:00).<br>
+<strong>Sonido:</strong> 6 pitidos largos a volumen máximo con vibración larga; se repite cada 30 segundos hasta pulsar «Ya lo he visto».</p>
 <p class="muted"><strong>1. Notificaciones de la app:</strong> ve a la pestaña 🔔 Avisos y pulsa «Activar notificaciones»; acepta el permiso. Funcionan con la app abierta o instalada en la pantalla de inicio; si el móvil la cierra del todo, el aviso puede llegar al abrirla.</p>
 <p class="muted"><strong>2. Para que avise aunque la app esté cerrada (recomendado):</strong> en 🔔 Avisos pulsa «Descargar alarmas para el calendario (.ics)», abre el archivo descargado y elige tu app de Calendario para importarlo. El calendario del móvil hará sonar las alarmas siempre.</p>
 <p class="muted">Si cambias citas u horarios, vuelve a descargar e importar el .ics (y borra los eventos antiguos importados para no duplicar avisos).</p>
@@ -439,30 +441,57 @@ function marcarDado(clave){const d=avisosDados();d[clave]=Date.now();
  const limite=Date.now()-90*864e5;for(const k in d)if(d[k]<limite)delete d[k];
  localStorage.setItem("mi-salud-avisos-dados",JSON.stringify(d))}
 async function mostrarNotificacion(titulo,cuerpo,clave){
- const opc={body:cuerpo,icon:"icon.svg",tag:clave,vibrate:[300,150,300,150,500],requireInteraction:true};
+ const opc={body:cuerpo,icon:"icon.svg",tag:clave,vibrate:[700,200,700,200,700,200,1200],requireInteraction:true};
  try{if("serviceWorker" in navigator){
    const reg=await Promise.race([navigator.serviceWorker.ready,
      new Promise(r=>setTimeout(()=>r(null),1500))]);
    if(reg&&reg.showNotification){await reg.showNotification(titulo,opc);return}}}catch(e){}
  try{new Notification(titulo,opc)}catch(e){}}
-function vibrar(){try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,500])}catch(e){}}
-let audioCtx=null;
+const PATRON_VIBRACION=[700,200,700,200,700,200,1200];
+function vibrar(){try{if(navigator.vibrate)navigator.vibrate(PATRON_VIBRACION)}catch(e){}}
+let audioCtx=null,ultimoSonidoAlarma=0;
+/* Alarma fuerte: 6 pitidos largos alternando dos tonos claros, a volumen máximo
+   (con compresor para que no distorsione). Si varias alarmas coinciden, no se solapan. */
 function sonarAlarma(){
+ const ahora=Date.now();if(ahora-ultimoSonidoAlarma<5000)return;ultimoSonidoAlarma=ahora;
  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.state==="suspended")audioCtx.resume();
-  const t0=audioCtx.currentTime;
-  [0,0.45,0.9].forEach(dt=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-   o.type="sine";o.frequency.value=880;
+  const comp=audioCtx.createDynamicsCompressor();
+  comp.threshold.value=-12;comp.ratio.value=12;comp.connect(audioCtx.destination);
+  const t0=audioCtx.currentTime+0.02;
+  for(let i=0;i<6;i++){const dt=i*0.75,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+   o.type="square";o.frequency.value=i%2?1318:988;
    g.gain.setValueAtTime(0.0001,t0+dt);
-   g.gain.exponentialRampToValueAtTime(0.5,t0+dt+0.03);
-   g.gain.exponentialRampToValueAtTime(0.0001,t0+dt+0.35);
-   o.connect(g);g.connect(audioCtx.destination);o.start(t0+dt);o.stop(t0+dt+0.4)});
+   g.gain.exponentialRampToValueAtTime(1.0,t0+dt+0.02);
+   g.gain.setValueAtTime(1.0,t0+dt+0.55);
+   g.gain.exponentialRampToValueAtTime(0.0001,t0+dt+0.68);
+   o.connect(g);g.connect(comp);o.start(t0+dt);o.stop(t0+dt+0.7)}
  }catch(e){}}
-function mostrarBanner(titulo,cuerpo){
+/* Alarmas activas: suenan/vibran al momento y se repiten cada 30 s hasta que
+   Alvaro pulsa «Ya lo he visto» (máx. 20 repeticiones = 10 minutos). */
+const alarmasActivas=new Map();let alarmaSeq=0;
+function pararAlarma(id){const a=alarmasActivas.get(id);if(!a)return;
+ clearTimeout(a.timer);alarmasActivas.delete(id);
+ try{if(navigator.vibrate&&!alarmasActivas.size)navigator.vibrate(0)}catch(e){}}
+function mostrarBanner(titulo,cuerpo,claveAlarma){
  const banner=document.createElement("div");banner.className="aviso";
- banner.innerHTML=`<strong>${esc(titulo)}</strong><br>${esc(cuerpo)} <button class="secundario" style="float:right">Vale</button>`;
- banner.querySelector("button").onclick=()=>banner.remove();
- $("bannerAvisos").appendChild(banner);window.scrollTo(0,0)}
+ const esAlarma=claveAlarma!==undefined;
+ banner.innerHTML=`<strong>${esc(titulo)}</strong><br>${esc(cuerpo)} <button class="secundario" style="float:right">${esAlarma?"Ya lo he visto":"Vale"}</button>`;
+ $("bannerAvisos").appendChild(banner);window.scrollTo(0,0);
+ if(!esAlarma){banner.querySelector("button").onclick=()=>banner.remove();return banner}
+ const id=++alarmaSeq,estado={timer:null,repeticiones:0};
+ alarmasActivas.set(id,estado);
+ banner.querySelector("button").onclick=()=>{pararAlarma(id);banner.remove()};
+ const sonarYNotificar=()=>{sonarAlarma();vibrar();
+  if(typeof Notification!=="undefined"&&Notification.permission==="granted")
+   mostrarNotificacion(titulo,cuerpo,claveAlarma)};
+ sonarYNotificar();
+ const programar=()=>{estado.timer=setTimeout(()=>{
+   if(!alarmasActivas.has(id))return;
+   if(estado.repeticiones>=20){alarmasActivas.delete(id);return}
+   estado.repeticiones++;sonarYNotificar();programar()},30000)};
+ programar();
+ return banner}
 function comprobarAvisos(){
  const ahoraMs=Date.now(),dados=avisosDados();
  // Vencidos y aún útiles: cita hasta que empieza; medicación hasta 1 h después de la toma.
@@ -473,9 +502,7 @@ function comprobarAvisos(){
  // Los avisos atrasados de una misma cita que no se muestran se marcan dados para no repetirlos.
  for(const a of debidos)if(a.tipo==="cita"&&ultimaPorCita[a.clave.split(":")[1]]!==a.clave)marcarDado(a.clave);
  debidos=debidos.filter(a=>a.tipo!=="cita"||ultimaPorCita[a.clave.split(":")[1]]===a.clave);
- if(debidos.length){sonarAlarma();vibrar()}
- for(const a of debidos){marcarDado(a.clave);mostrarBanner(a.titulo,a.cuerpo);
-  if(typeof Notification!=="undefined"&&Notification.permission==="granted")mostrarNotificacion(a.titulo,a.cuerpo,a.clave)}
+ for(const a of debidos){marcarDado(a.clave);mostrarBanner(a.titulo,a.cuerpo,a.clave)}
  pintarAvisos()}
 function pintarAvisos(){
  const ahoraMs=Date.now(),dados=avisosDados();
@@ -511,20 +538,17 @@ function avisarSiCitaCercana(c){
    marcarDado(`cita:${c.id}:${a.min}:${c.fecha}T${c.hora||"09:00"}`);
  const mins=Math.max(1,Math.round(falta/60000));
  const cuerpo=`${c.con||"Cita"} — ${fmtFechaHora(ev)} (en ${mins} min)${c.dir?" · "+c.dir:""}${c.notas?" · "+c.notas:""}`;
- sonarAlarma();vibrar();mostrarBanner("📅 Cita en menos de 3 horas",cuerpo);
- if(typeof Notification!=="undefined"&&Notification.permission==="granted")
-  mostrarNotificacion("📅 Cita en menos de 3 horas",cuerpo,"cita-cercana-"+c.id+"-"+Date.now());
+ mostrarBanner("📅 Cita en menos de 3 horas",cuerpo,"cita-cercana-"+c.id+"-"+Date.now());
  pintarAvisos();return true}
 async function probarAlarma(){
- sonarAlarma();vibrar();
- mostrarBanner("🔔 Prueba de alarma","Si oyes el pitido y notas la vibración, el sonido funciona en este dispositivo.");
+ mostrarBanner("🔔 Prueba de alarma","Alarma fuerte: 6 pitidos largos con vibración. Se repetirá cada 30 segundos hasta que pulses «Ya lo he visto».","prueba-"+Date.now());
  if(!(typeof Notification!=="undefined")){
   mostrarBanner("⚠️ Sin notificaciones","Este navegador no admite notificaciones: descarga el .ics e impórtalo en tu calendario.");return}
- let p=Notification.permission;
+ let p=Notification.permission;const permisoPrevio=p;
  if(p==="default")p=await Notification.requestPermission();
  pintarAvisos();
- if(p==="granted")mostrarNotificacion("🔔 Prueba de alarma de Mi Salud",
-  "Así te avisaremos: citas 2 días, 1 día y 3 horas antes; medicación 10 minutos antes.","prueba-"+Date.now());
+ if(p==="granted"&&permisoPrevio!=="granted")mostrarNotificacion("🔔 Prueba de alarma de Mi Salud",
+  "Así te avisaremos: citas 2 días, 1 día y 3 horas antes; medicación 10 minutos antes.","prueba-notif-"+Date.now());
  else mostrarBanner("⛔ Notificaciones bloqueadas",
   "El sonido de prueba sí sonó, pero las notificaciones están bloqueadas para esta página. Actívalas en los ajustes del navegador o descarga el .ics para tu calendario.")}
 $("probarAlarma").onclick=probarAlarma;
