@@ -1,4 +1,4 @@
-const CACHE = "mi-salud-v14";
+const CACHE = "mi-salud-v15";
 const ARCHIVOS = ["./", "index.html", "manifest.webmanifest", "icon.svg", "alarma.mp3"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
