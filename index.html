@@ -26,6 +26,9 @@ button.borrar{background:#fdecec;color:#a11;border:0;border-radius:10px;padding:
 .item h3{margin:0 0 6px;font-size:20px}.item p{margin:3px 0}.muted{color:#5b7670;font-size:15px}
 .item img{max-width:100%;border-radius:10px;margin-top:8px}
 .aviso{background:#fff7e0;border:1.5px solid #e8c95a;border-radius:12px;padding:12px 14px;font-size:15px;margin:12px 0}
+.alarma-grande{background:#fff3cd;border:4px solid #c0392b;border-radius:16px;padding:18px;margin:12px 0;font-size:20px;box-shadow:0 4px 18px rgba(0,0,0,.25);position:sticky;top:58px;z-index:20}
+button.parar-alarma{display:block;width:100%;margin-top:14px;background:#c0392b;color:#fff;border:0;border-radius:14px;padding:18px;font-size:22px;font-weight:800;cursor:pointer}
+button.parar-junto{background:#c0392b;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:17px;font-weight:800;cursor:pointer}
 .vacio{text-align:center;color:#5b7670;padding:24px 8px}
 .alerta-grande{background:#fdecec;border:3px solid #c0392b;color:#7b1410;border-radius:14px;padding:16px;margin:12px 0;font-size:19px;font-weight:700}
 .ok-grande{background:#e6f6ef;border:2px solid #0e7c66;color:#0b5c4c;border-radius:14px;padding:14px;margin:12px 0;font-size:17px;font-weight:700}
@@ -121,6 +124,7 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 <div class="alerta-grande">⚠️ IMPORTANTE: si no das permiso de notificaciones y no exportas/importas las alarmas al calendario (.ics), el móvil NO sonará con la app cerrada.</div>
 <div id="estadoNotif" class="muted"></div>
 <div class="fila"><button class="accion" id="probarAlarma" style="width:auto;margin-top:0">🔔 Probar alarma ahora</button>
+<button class="parar-junto" id="pararAlarmaBtn" style="display:none">🛑 Parar</button>
 <button class="secundario" id="activarNotif">🔔 Activar notificaciones</button>
 <button class="secundario" id="exportarIcs">📅 Descargar alarmas para el calendario (.ics)</button></div>
 <p class="muted" id="icsMensaje"></p></div>
@@ -135,8 +139,11 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 <p class="muted"><strong>1. Notificaciones de la app:</strong> ve a la pestaña 🔔 Avisos y pulsa «Activar notificaciones»; acepta el permiso. Funcionan con la app abierta o instalada en la pantalla de inicio; si el móvil la cierra del todo, el aviso puede llegar al abrirla.</p>
 <p class="muted"><strong>2. Para que avise aunque la app esté cerrada (recomendado):</strong> en 🔔 Avisos pulsa «Descargar alarmas para el calendario (.ics)», abre el archivo descargado y elige tu app de Calendario para importarlo. El calendario del móvil hará sonar las alarmas siempre.</p>
 <p class="muted">Si cambias citas u horarios, vuelve a descargar e importar el .ics (y borra los eventos antiguos importados para no duplicar avisos).</p>
-<div class="fila"><button class="secundario" id="activarNotif2">🔔 Activar notificaciones</button>
+<div class="fila"><button class="accion" id="probarAlarma2" style="width:auto;margin-top:0">🔔 Probar alarma ahora</button>
+<button class="parar-junto" id="pararAlarmaBtn2" style="display:none">🛑 Parar</button>
+<button class="secundario" id="activarNotif2">🔔 Activar notificaciones</button>
 <button class="secundario" id="exportarIcs2">📅 Descargar .ics</button></div>
+<p class="muted">Al probarla saldrá un aviso grande con el botón rojo <strong>«🛑 Parar alarma»</strong>; también aparecerá el botón <strong>«🛑 Parar»</strong> aquí al lado mientras suena.</p>
 </div>
 <div class="tarjeta"><h2>Sincronización en la nube (opcional)</h2>
 <p class="muted">Sin conectar, Mi Salud funciona solo en este dispositivo. Si conectas tu proyecto gratuito de Supabase, tu copia completa (datos y fotos) se guarda en tu cuenta y puedes bajarla en otro móvil. Cada usuario solo ve su copia.</p>
@@ -506,18 +513,31 @@ function sonarPiPi(){
 /* Alarmas activas: suenan/vibran al momento y se repiten cada 30 s hasta que
    Alvaro pulsa «Ya lo he visto» (máx. 20 repeticiones = 10 minutos). */
 const alarmasActivas=new Map();let alarmaSeq=0;const clavesEnPantalla=new Set();
+function actualizarBotonesParar(){const sonando=alarmasActivas.size>0;
+ for(const idB of["pararAlarmaBtn","pararAlarmaBtn2"]){const b=$(idB);if(b)b.style.display=sonando?"":"none"}}
 function pararAlarma(id){const a=alarmasActivas.get(id);if(!a)return;
  clearTimeout(a.timer);alarmasActivas.delete(id);
  if(!alarmasActivas.size&&audioAlarma){try{audioAlarma.pause();audioAlarma.currentTime=0}catch(e){}}
- try{if(navigator.vibrate&&!alarmasActivas.size)navigator.vibrate(0)}catch(e){}}
+ try{if(navigator.vibrate&&!alarmasActivas.size)navigator.vibrate(0)}catch(e){}
+ actualizarBotonesParar()}
+function pararTodasLasAlarmas(){
+ for(const[id,a]of[...alarmasActivas]){clearTimeout(a.timer);alarmasActivas.delete(id);
+  if(a.clave&&/^(med|cita):/.test(a.clave))marcarDado(a.clave);if(a.alConfirmar)a.alConfirmar()}
+ if(audioAlarma){try{audioAlarma.pause();audioAlarma.currentTime=0}catch(e){}}
+ try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}
+ document.querySelectorAll(".alarma-grande").forEach(b=>b.remove());
+ clavesEnPantalla.clear();actualizarBotonesParar();pintarAvisos()}
 function mostrarBanner(titulo,cuerpo,claveAlarma,alConfirmar){
- const banner=document.createElement("div");banner.className="aviso";
- const esAlarma=claveAlarma!==undefined;
- banner.innerHTML=`<strong>${esc(titulo)}</strong><br>${esc(cuerpo)} <button class="secundario" style="float:right">${esAlarma?"Ya lo he visto":"Vale"}</button>`;
+ const banner=document.createElement("div");const esAlarma=claveAlarma!==undefined;
+ banner.className=esAlarma?"alarma-grande":"aviso";
+ banner.innerHTML=esAlarma
+  ?`<strong>${esc(titulo)}</strong><br>${esc(cuerpo)}<button class="parar-alarma">🛑 Parar alarma — Ya lo he visto</button>`
+  :`<strong>${esc(titulo)}</strong><br>${esc(cuerpo)} <button class="secundario" style="float:right">Vale</button>`;
  $("bannerAvisos").appendChild(banner);window.scrollTo(0,0);
  if(!esAlarma){banner.querySelector("button").onclick=()=>banner.remove();return banner}
- const id=++alarmaSeq,estado={timer:null,repeticiones:0};
- alarmasActivas.set(id,estado);clavesEnPantalla.add(claveAlarma);
+ const id=++alarmaSeq,estado={timer:null,repeticiones:0,clave:claveAlarma,alConfirmar};
+ alarmasActivas.set(id,estado);clavesEnPantalla.add(claveAlarma);actualizarBotonesParar();
+ banner.scrollIntoView({behavior:"smooth",block:"start"});
  banner.querySelector("button").onclick=()=>{pararAlarma(id);clavesEnPantalla.delete(claveAlarma);
   /* Solo al confirmar se marca dado: si se cierra sin confirmar, al reabrir
      dentro de la ventana el aviso vuelve a sonar y mostrarse. */
@@ -530,7 +550,7 @@ function mostrarBanner(titulo,cuerpo,claveAlarma,alConfirmar){
  sonarYNotificar();
  const programar=()=>{estado.timer=setTimeout(()=>{
    if(!alarmasActivas.has(id))return;
-   if(estado.repeticiones>=20){alarmasActivas.delete(id);return}
+   if(estado.repeticiones>=20){alarmasActivas.delete(id);actualizarBotonesParar();return}
    estado.repeticiones++;sonarYNotificar();programar()},30000)};
  programar();
  return banner}
@@ -595,9 +615,12 @@ async function probarAlarma(){
  pintarAvisos();
  if(p==="granted"&&permisoPrevio!=="granted")mostrarNotificacion("🔔 Prueba de alarma de Mi Salud",
   "Así te avisaremos: citas 2 días, 1 día y 3 horas antes; medicación 10 minutos antes.","prueba-notif-"+Date.now());
- else mostrarBanner("⛔ Notificaciones bloqueadas",
+ else if(p!=="granted")mostrarBanner("⛔ Notificaciones bloqueadas",
   "El sonido de prueba sí sonó, pero las notificaciones están bloqueadas para esta página. Actívalas en los ajustes del navegador o descarga el .ics para tu calendario.")}
 $("probarAlarma").onclick=probarAlarma;
+$("probarAlarma2").onclick=probarAlarma;
+$("pararAlarmaBtn").onclick=pararTodasLasAlarmas;
+$("pararAlarmaBtn2").onclick=pararTodasLasAlarmas;
 
 /* Cartelito al guardar cita/medicación: sale SIEMPRE, para que no se olvide
    importar las alarmas al calendario; sin eso, con la app cerrada no sonará. */
