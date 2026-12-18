@@ -41,11 +41,13 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 <button data-tab="citas">Citas</button>
 <button data-tab="medicacion">Medicación</button>
 <button data-tab="constantes">Constantes</button>
+<button data-tab="avisos">🔔 Avisos</button>
 <button data-tab="ajustes">Ajustes</button>
 </nav>
 <main>
 <div class="aviso">⚠️ Mi Salud es solo un registro personal. No sustituye el consejo, diagnóstico ni tratamiento de un profesional sanitario. Ante una urgencia, llama al 112.</div>
 
+<div id="bannerAvisos"></div>
 <section id="tab-ficha" class="activa">
 <div class="tarjeta"><h2>Ficha del paciente</h2><div id="formFicha"></div>
 <button class="accion" id="guardarFicha">Guardar ficha</button>
@@ -78,7 +80,7 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 <label>Notas</label><textarea id="cNotas" placeholder="Llevar análisis, ir en ayunas…"></textarea>
 <button class="accion" id="guardarCita">Guardar cita</button>
 <button class="secundario" id="cancelarCita" style="display:none;margin-top:8px">Cancelar edición</button></div>
-<div id="listaCitas"></div>
+<p class="muted">🔔 Alarmas automáticas: 2 días antes, 1 día antes y 3 horas antes de cada cita.</p><div id="listaCitas"></div>
 </section>
 
 <section id="tab-medicacion">
@@ -90,7 +92,7 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 <label>Notas</label><textarea id="mNotas" placeholder="Con comida, para la tensión…"></textarea>
 <button class="accion" id="guardarMed">Guardar medicación</button>
 <button class="secundario" id="cancelarMed" style="display:none;margin-top:8px">Cancelar edición</button></div>
-<div id="listaMed"></div>
+<p class="muted">🔔 Alarma automática 10 minutos antes de cada toma. Escribe los horarios como 08:00 y 20:00 para que se detecten.</p><div id="listaMed"></div>
 </section>
 
 <section id="tab-constantes">
@@ -108,7 +110,26 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 <div id="listaConst"></div>
 </section>
 
+<section id="tab-avisos">
+<div class="tarjeta"><h2>🔔 Próximos avisos</h2>
+<p class="muted">Citas: aviso 2 días antes, 1 día antes y 3 horas antes. Medicación: aviso 10 minutos antes de cada toma.</p>
+<div id="estadoNotif" class="muted"></div>
+<div class="fila"><button class="secundario" id="activarNotif">🔔 Activar notificaciones</button>
+<button class="secundario" id="exportarIcs">📅 Descargar alarmas para el calendario (.ics)</button></div>
+<p class="muted" id="icsMensaje"></p></div>
+<div id="listaAvisos"></div>
+</section>
+
 <section id="tab-ajustes">
+<div class="tarjeta"><h2>🔔 Alarmas de citas y medicación</h2>
+<p><strong>Citas:</strong> aviso 2 días antes, 1 día antes y 3 horas antes.<br>
+<strong>Medicación:</strong> aviso 10 minutos antes de cada toma (horarios tipo 08:00 y 20:00).</p>
+<p class="muted"><strong>1. Notificaciones de la app:</strong> ve a la pestaña 🔔 Avisos y pulsa «Activar notificaciones»; acepta el permiso. Funcionan con la app abierta o instalada en la pantalla de inicio; si el móvil la cierra del todo, el aviso puede llegar al abrirla.</p>
+<p class="muted"><strong>2. Para que avise aunque la app esté cerrada (recomendado):</strong> en 🔔 Avisos pulsa «Descargar alarmas para el calendario (.ics)», abre el archivo descargado y elige tu app de Calendario para importarlo. El calendario del móvil hará sonar las alarmas siempre.</p>
+<p class="muted">Si cambias citas u horarios, vuelve a descargar e importar el .ics (y borra los eventos antiguos importados para no duplicar avisos).</p>
+<div class="fila"><button class="secundario" id="activarNotif2">🔔 Activar notificaciones</button>
+<button class="secundario" id="exportarIcs2">📅 Descargar .ics</button></div>
+</div>
 <div class="tarjeta"><h2>Sincronización en la nube (opcional)</h2>
 <p class="muted">Sin conectar, Mi Salud funciona solo en este dispositivo. Si conectas tu proyecto gratuito de Supabase, tu copia completa (datos y fotos) se guarda en tu cuenta y puedes bajarla en otro móvil. Cada usuario solo ve su copia.</p>
 <div id="syncEstado" class="muted"></div>
@@ -142,6 +163,7 @@ const fmtFecha=f=>f?new Date(f+"T00:00").toLocaleDateString("es-ES",{weekday:"sh
 
 let datos=JSON.parse(localStorage.getItem("mi-salud")||"null")||{ficha:{},pruebas:[],citas:[],medicacion:[],constantes:[]};
 const guardar=()=>{localStorage.setItem("mi-salud",JSON.stringify(datos));programarAutoSync()};
+function pintarAvisosSeguro(){try{pintarAvisos()}catch(e){}}
 
 /* Fotos en IndexedDB */
 let dbP=null;
@@ -221,7 +243,7 @@ const items=[...datos.citas].sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+
 $("listaCitas").innerHTML=listaHTML(items,"Aún no hay citas.",x=>
 `<h3>${esc(x.con||"Cita")}</h3><p>📅 ${fmtFecha(x.fecha)} ${x.hora?"· 🕐 "+esc(x.hora):""}</p>
 ${x.dir?`<p>📍 ${esc(x.dir)}</p>`:""}${x.notas?`<p>${esc(x.notas)}</p>`:""}`);
-conectar($("listaCitas"),id=>{const x=datos.citas.find(c=>c.id===id);editCita=id;
+pintarAvisosSeguro();conectar($("listaCitas"),id=>{const x=datos.citas.find(c=>c.id===id);editCita=id;
 $("cCon").value=x.con;$("cDir").value=x.dir;$("cFecha").value=x.fecha;$("cHora").value=x.hora;$("cNotas").value=x.notas;
 $("tituloCita").textContent="Editar cita";$("cancelarCita").style.display="";window.scrollTo(0,0)},
 id=>{datos.citas=datos.citas.filter(c=>c.id!==id);guardar();pintarCitas()})}
@@ -239,7 +261,7 @@ $("listaMed").innerHTML=listaHTML(datos.medicacion,"Aún no hay medicación regi
 `<h3>💊 ${esc(x.nombre)} ${x.gramaje?"· "+esc(x.gramaje):""}</h3>
 ${x.cantidad?`<p>Cantidad diaria: ${esc(x.cantidad)}</p>`:""}
 ${x.horarios?`<p>🕐 ${esc(x.horarios)}</p>`:""}${x.notas?`<p>${esc(x.notas)}</p>`:""}`);
-conectar($("listaMed"),id=>{const x=datos.medicacion.find(m=>m.id===id);editMed=id;
+pintarAvisosSeguro();conectar($("listaMed"),id=>{const x=datos.medicacion.find(m=>m.id===id);editMed=id;
 $("mNombre").value=x.nombre;$("mGramaje").value=x.gramaje;$("mCantidad").value=x.cantidad;
 $("mHorarios").value=x.horarios;$("mNotas").value=x.notas;
 $("tituloMed").textContent="Editar medicación";$("cancelarMed").style.display="";window.scrollTo(0,0)},
@@ -388,7 +410,116 @@ $("sBajar").onclick=async()=>{
  }catch(e){$("sMensaje").textContent="❌ No se pudo bajar: "+e.message}};
 pintarSync();
 
-pintarPruebas();pintarCitas();pintarMed();pintarConst();
+
+/* ===== Alarmas: citas (-2d, -1d, -3h) y medicación (-10 min) ===== */
+const AVISOS_CITA=[{min:2*24*60,txt:"2 días antes"},{min:24*60,txt:"1 día antes"},{min:3*60,txt:"3 horas antes"}];
+const fmtFechaHora=d=>d.toLocaleString("es-ES",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+function horariosMed(x){const m=String(x.horarios||"").match(/([01]?\d|2[0-3])[:.]([0-5]\d)/g)||[];
+ return [...new Set(m.map(h=>{const[a,b]=h.split(/[:.]/);return a.padStart(2,"0")+":"+b}))].sort()}
+function generarAvisos(diasMed=14){
+ const ahoraMs=Date.now(),out=[];
+ for(const c of datos.citas){if(!c.fecha)continue;
+  const ev=new Date(c.fecha+"T"+(c.hora||"09:00")+":00");if(isNaN(ev))continue;
+  for(const a of AVISOS_CITA){const cuando=new Date(ev.getTime()-a.min*60000);
+   out.push({clave:`cita:${c.id}:${a.min}:${c.fecha}T${c.hora||"09:00"}`,cuando,evento:ev,tipo:"cita",
+    titulo:"📅 Cita "+a.txt,cuerpo:`${c.con||"Cita"} — ${fmtFechaHora(ev)}${c.dir?" · "+c.dir:""}${c.notas?" · "+c.notas:""}`})}}
+ for(const m of datos.medicacion){for(const h of horariosMed(m)){
+  for(let d=-1;d<diasMed;d++){const ev=new Date();ev.setDate(ev.getDate()+d);
+   const[hh,mm]=h.split(":");ev.setHours(+hh,+mm,0,0);
+   out.push({clave:`med:${m.id}:${h}:${ev.toISOString().slice(0,10)}`,cuando:new Date(ev.getTime()-10*60000),evento:ev,tipo:"med",
+    titulo:"💊 Medicación en 10 minutos",
+    cuerpo:`${m.nombre}${m.gramaje?" "+m.gramaje:""} a las ${h}${m.cantidad?" · "+m.cantidad:""}${m.notas?" · "+m.notas:""}`})}}}
+ return out.sort((a,b)=>a.cuando-b.cuando)}
+function avisosDados(){try{return JSON.parse(localStorage.getItem("mi-salud-avisos-dados")||"{}")}catch(e){return{}}}
+function marcarDado(clave){const d=avisosDados();d[clave]=Date.now();
+ const limite=Date.now()-90*864e5;for(const k in d)if(d[k]<limite)delete d[k];
+ localStorage.setItem("mi-salud-avisos-dados",JSON.stringify(d))}
+async function mostrarNotificacion(titulo,cuerpo,clave){
+ try{if("serviceWorker" in navigator){const reg=await navigator.serviceWorker.ready;
+   if(reg&&reg.showNotification){await reg.showNotification(titulo,{body:cuerpo,icon:"icon.svg",tag:clave});return}}}catch(e){}
+ try{new Notification(titulo,{body:cuerpo,icon:"icon.svg",tag:clave})}catch(e){}}
+function comprobarAvisos(){
+ const ahoraMs=Date.now(),dados=avisosDados();
+ // Vencidos y aún útiles: cita hasta que empieza; medicación hasta 1 h después de la toma.
+ let debidos=generarAvisos(3).filter(a=>!dados[a.clave]&&a.cuando.getTime()<=ahoraMs&&
+   ahoraMs<=(a.tipo==="cita"?a.evento.getTime():a.evento.getTime()+60*60000));
+ // Si al abrir hay varios avisos atrasados de la misma cita, solo el más reciente.
+ const ultimaPorCita={};for(const a of debidos)if(a.tipo==="cita")ultimaPorCita[a.clave.split(":")[1]]=a.clave;
+ // Los avisos atrasados de una misma cita que no se muestran se marcan dados para no repetirlos.
+ for(const a of debidos)if(a.tipo==="cita"&&ultimaPorCita[a.clave.split(":")[1]]!==a.clave)marcarDado(a.clave);
+ debidos=debidos.filter(a=>a.tipo!=="cita"||ultimaPorCita[a.clave.split(":")[1]]===a.clave);
+ for(const a of debidos){marcarDado(a.clave);
+  const banner=document.createElement("div");banner.className="aviso";
+  banner.innerHTML=`<strong>${esc(a.titulo)}</strong><br>${esc(a.cuerpo)} <button class="secundario" style="float:right">Vale</button>`;
+  banner.querySelector("button").onclick=()=>banner.remove();
+  $("bannerAvisos").appendChild(banner);
+  if("Notification" in window&&Notification.permission==="granted")mostrarNotificacion(a.titulo,a.cuerpo,a.clave)}
+ pintarAvisos()}
+function pintarAvisos(){
+ const ahoraMs=Date.now(),dados=avisosDados();
+ const proximos=generarAvisos(14).filter(a=>a.cuando.getTime()>ahoraMs).slice(0,30);
+ const el=$("listaAvisos");if(!el)return;
+ el.innerHTML=proximos.length?proximos.map(a=>`<div class="tarjeta item">
+  <h3>${esc(a.titulo)}</h3><p>🔔 Aviso: <strong>${fmtFechaHora(a.cuando)}</strong></p>
+  <p class="muted">${esc(a.cuerpo)}</p></div>`).join("")
+  :`<div class="tarjeta vacio">No hay avisos próximos. Añade una cita o medicación con horarios (08:00, 20:00…).</div>`;
+ const est=$("estadoNotif");if(est){
+  if(!("Notification" in window))est.textContent="Este navegador no admite notificaciones: usa el archivo .ics para el calendario.";
+  else if(Notification.permission==="granted")est.textContent="✅ Notificaciones activadas en este dispositivo.";
+  else if(Notification.permission==="denied")est.textContent="⛔ Notificaciones bloqueadas: actívalas en los ajustes del navegador para esta página, o usa el .ics.";
+  else est.textContent="Pulsa «Activar notificaciones» para recibir los avisos en este dispositivo."}}
+async function activarNotificaciones(){
+ if(!("Notification" in window)){alert("Este navegador no admite notificaciones. Descarga el .ics e impórtalo en tu calendario.");return}
+ const p=await Notification.requestPermission();pintarAvisos();
+ if(p==="granted"){mostrarNotificacion("🔔 Mi Salud","Notificaciones activadas: citas 2 días, 1 día y 3 horas antes; medicación 10 minutos antes.","prueba-"+Date.now());
+  comprobarAvisos()}
+ else alert("No se activaron las notificaciones. Puedes usar el archivo .ics en tu calendario.")}
+$("activarNotif").onclick=activarNotificaciones;
+$("activarNotif2").onclick=activarNotificaciones;
+
+/* Exportación .ics con VALARM */
+const icsEsc=s=>String(s??"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+const icsFecha=d=>{const p=n=>String(n).padStart(2,"0");
+ return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"T"+p(d.getHours())+p(d.getMinutes())+"00"};
+const icsAhora=()=>new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+function generarIcs(){
+ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Mi Salud//Alarmas//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+ let nCitas=0,nMed=0,sinHorario=[];
+ for(const c of datos.citas){if(!c.fecha)continue;
+  const ev=new Date(c.fecha+"T"+(c.hora||"09:00")+":00");if(isNaN(ev))continue;nCitas++;
+  L.push("BEGIN:VEVENT",`UID:cita-${c.id}@mi-salud`,`DTSTAMP:${icsAhora()}`,
+   `DTSTART:${icsFecha(ev)}`,`DTEND:${icsFecha(new Date(ev.getTime()+3600e3))}`,
+   `SUMMARY:${icsEsc("Cita: "+(c.con||"Cita"))}`);
+  if(c.dir)L.push(`LOCATION:${icsEsc(c.dir)}`);
+  if(c.notas)L.push(`DESCRIPTION:${icsEsc(c.notas)}`);
+  for(const[trig,txt]of[["-P2D","Cita en 2 días"],["-P1D","Cita mañana"],["-PT3H","Cita en 3 horas"]])
+   L.push("BEGIN:VALARM","ACTION:DISPLAY",`TRIGGER:${trig}`,`DESCRIPTION:${icsEsc(txt+": "+(c.con||"Cita"))}`,"END:VALARM");
+  L.push("END:VEVENT")}
+ for(const m of datos.medicacion){const hs=horariosMed(m);
+  if(!hs.length){sinHorario.push(m.nombre);continue}
+  for(const h of hs){nMed++;const ev=new Date();const[hh,mm]=h.split(":");ev.setHours(+hh,+mm,0,0);
+   L.push("BEGIN:VEVENT",`UID:med-${m.id}-${h.replace(":","")}@mi-salud`,`DTSTAMP:${icsAhora()}`,
+    `DTSTART:${icsFecha(ev)}`,`DTEND:${icsFecha(new Date(ev.getTime()+15*60000))}`,"RRULE:FREQ=DAILY",
+    `SUMMARY:${icsEsc("💊 "+m.nombre+(m.gramaje?" "+m.gramaje:""))}`,
+    `DESCRIPTION:${icsEsc([m.cantidad?"Cantidad diaria: "+m.cantidad:"",m.notas||""].filter(Boolean).join(". "))}`,
+    "BEGIN:VALARM","ACTION:DISPLAY","TRIGGER:-PT10M",
+    `DESCRIPTION:${icsEsc("Medicación en 10 minutos: "+m.nombre+(m.gramaje?" "+m.gramaje:""))}`,"END:VALARM","END:VEVENT")}}
+ L.push("END:VCALENDAR");
+ return {texto:L.join("\r\n")+"\r\n",nCitas,nMed,sinHorario}}
+function descargarIcs(){
+ const{texto,nCitas,nMed,sinHorario}=generarIcs();
+ if(!nCitas&&!nMed){alert("No hay citas ni medicación con horarios para exportar.");return}
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([texto],{type:"text/calendar"}));
+ a.download="mi-salud-alarmas.ics";a.click();URL.revokeObjectURL(a.href);
+ $("icsMensaje").textContent=`📅 Archivo descargado con ${nCitas} cita(s) y ${nMed} toma(s) diaria(s). Ábrelo y elige tu app de Calendario para importarlo.`+
+  (sinHorario.length?` Sin horario válido (no incluido): ${sinHorario.join(", ")}. Escribe los horarios como 08:00.`:"")}
+$("exportarIcs").onclick=descargarIcs;
+$("exportarIcs2").onclick=descargarIcs;
+
+pintarPruebas();pintarCitas();pintarMed();pintarConst();pintarAvisos();comprobarAvisos();
+setInterval(comprobarAvisos,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)comprobarAvisos()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
