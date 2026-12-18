@@ -116,7 +116,7 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 <div class="tarjeta"><h2>🔔 Próximos avisos</h2>
 <p><strong>📅 Citas:</strong> aviso <strong>2 días antes</strong>, <strong>1 día antes</strong> y <strong>3 horas antes</strong>. Las citas no avisan 10 minutos antes; si creas una cita para dentro de menos de 3 horas, te avisamos en el momento de guardarla.</p>
 <p><strong>💊 Medicación:</strong> aviso <strong>10 minutos antes</strong> de cada toma.</p>
-<p><strong>🔊 Alarma fuerte:</strong> suenan 6 pitidos largos con vibración y se repite cada 30 segundos hasta que pulses <strong>«Ya lo he visto»</strong> en el aviso.</p>
+<p><strong>🔊 Alarma suave:</strong> suena «pi pi, pi pi, pi pi» con vibración ligera y se repite cada 30 segundos hasta que pulses <strong>«Ya lo he visto»</strong> en el aviso.</p>
 <p class="muted">Con la app cerrada del todo, el aviso puede no sonar hasta abrirla: para eso descarga las alarmas para el calendario (.ics) e impórtalas.</p>
 <div class="alerta-grande">⚠️ IMPORTANTE: si no das permiso de notificaciones y no exportas/importas las alarmas al calendario (.ics), el móvil NO sonará con la app cerrada.</div>
 <div id="estadoNotif" class="muted"></div>
@@ -131,7 +131,7 @@ canvas{width:100%;height:220px;background:#fff;border-radius:12px}
 <div class="tarjeta"><h2>🔔 Alarmas de citas y medicación</h2>
 <p><strong>Citas:</strong> aviso 2 días antes, 1 día antes y 3 horas antes.<br>
 <strong>Medicación:</strong> aviso 10 minutos antes de cada toma (horarios tipo 08:00 y 20:00).<br>
-<strong>Sonido:</strong> 6 pitidos largos a volumen máximo con vibración larga; se repite cada 30 segundos hasta pulsar «Ya lo he visto».</p>
+<strong>Sonido:</strong> «pi pi, pi pi, pi pi», pitidos cortos y suaves con vibración ligera; se repite cada 30 segundos hasta pulsar «Ya lo he visto».</p>
 <p class="muted"><strong>1. Notificaciones de la app:</strong> ve a la pestaña 🔔 Avisos y pulsa «Activar notificaciones»; acepta el permiso. Funcionan con la app abierta o instalada en la pantalla de inicio; si el móvil la cierra del todo, el aviso puede llegar al abrirla.</p>
 <p class="muted"><strong>2. Para que avise aunque la app esté cerrada (recomendado):</strong> en 🔔 Avisos pulsa «Descargar alarmas para el calendario (.ics)», abre el archivo descargado y elige tu app de Calendario para importarlo. El calendario del móvil hará sonar las alarmas siempre.</p>
 <p class="muted">Si cambias citas u horarios, vuelve a descargar e importar el .ics (y borra los eventos antiguos importados para no duplicar avisos).</p>
@@ -458,13 +458,13 @@ function marcarDado(clave){const d=avisosDados();d[clave]=Date.now();
  const limite=Date.now()-90*864e5;for(const k in d)if(d[k]<limite)delete d[k];
  localStorage.setItem("mi-salud-avisos-dados",JSON.stringify(d))}
 async function mostrarNotificacion(titulo,cuerpo,clave){
- const opc={body:cuerpo,icon:"icon.svg",tag:clave,vibrate:[700,200,700,200,700,200,1200],requireInteraction:true};
+ const opc={body:cuerpo,icon:"icon.svg",tag:clave,vibrate:[200,120,200],requireInteraction:true};
  try{if("serviceWorker" in navigator){
    const reg=await Promise.race([navigator.serviceWorker.ready,
      new Promise(r=>setTimeout(()=>r(null),1500))]);
    if(reg&&reg.showNotification){await reg.showNotification(titulo,opc);return}}}catch(e){}
  try{new Notification(titulo,opc)}catch(e){}}
-const PATRON_VIBRACION=[700,200,700,200,700,200,1200];
+const PATRON_VIBRACION=[200,120,200];
 function vibrar(){try{if(navigator.vibrate)navigator.vibrate(PATRON_VIBRACION)}catch(e){}}
 let audioCtx=null,ultimoSonidoAlarma=0;
 /* Los navegadores bloquean el sonido sin un toque previo: desbloquear el audio
@@ -474,22 +474,22 @@ function desbloquearAudio(){try{audioCtx=audioCtx||new (window.AudioContext||win
  if(alarmasActivas.size){ultimoSonidoAlarma=0;sonarAlarma();vibrar()}}catch(e){}}
 document.addEventListener("pointerdown",desbloquearAudio);
 document.addEventListener("keydown",desbloquearAudio);
-/* Alarma fuerte: 6 pitidos largos alternando dos tonos claros, a volumen máximo
-   (con compresor para que no distorsione). Si varias alarmas coinciden, no se solapan. */
+/* Alarma agradable tipo «pi pi, pi pi, pi pi»: tres tandas de dos pitidos
+   cortos senoidales a volumen moderado, con pausa entre tandas. Si varias
+   alarmas coinciden, no se solapan. */
 function sonarAlarma(){
- const ahora=Date.now();if(ahora-ultimoSonidoAlarma<5000)return;ultimoSonidoAlarma=ahora;
+ const ahora=Date.now();if(ahora-ultimoSonidoAlarma<3000)return;ultimoSonidoAlarma=ahora;
  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.state==="suspended")audioCtx.resume();
-  const comp=audioCtx.createDynamicsCompressor();
-  comp.threshold.value=-12;comp.ratio.value=12;comp.connect(audioCtx.destination);
   const t0=audioCtx.currentTime+0.02;
-  for(let i=0;i<6;i++){const dt=i*0.75,o=audioCtx.createOscillator(),g=audioCtx.createGain();
-   o.type="square";o.frequency.value=i%2?1318:988;
+  for(let tanda=0;tanda<3;tanda++)for(let pi=0;pi<2;pi++){
+   const dt=tanda*0.85+pi*0.32,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+   o.type="sine";o.frequency.value=880;
    g.gain.setValueAtTime(0.0001,t0+dt);
-   g.gain.exponentialRampToValueAtTime(1.0,t0+dt+0.02);
-   g.gain.setValueAtTime(1.0,t0+dt+0.55);
-   g.gain.exponentialRampToValueAtTime(0.0001,t0+dt+0.68);
-   o.connect(g);g.connect(comp);o.start(t0+dt);o.stop(t0+dt+0.7)}
+   g.gain.exponentialRampToValueAtTime(0.35,t0+dt+0.02);
+   g.gain.setValueAtTime(0.35,t0+dt+0.11);
+   g.gain.exponentialRampToValueAtTime(0.0001,t0+dt+0.17);
+   o.connect(g);g.connect(audioCtx.destination);o.start(t0+dt);o.stop(t0+dt+0.19)}
  }catch(e){}}
 /* Alarmas activas: suenan/vibran al momento y se repiten cada 30 s hasta que
    Alvaro pulsa «Ya lo he visto» (máx. 20 repeticiones = 10 minutos). */
@@ -574,7 +574,7 @@ function avisarSiCitaCercana(c){
  mostrarBanner("📅 Cita en menos de 3 horas",cuerpo,"cita-cercana-"+c.id+"-"+Date.now(),marcarVencidos);
  pintarAvisos();return true}
 async function probarAlarma(){
- mostrarBanner("🔔 Prueba de alarma","Alarma fuerte: 6 pitidos largos con vibración. Se repetirá cada 30 segundos hasta que pulses «Ya lo he visto».","prueba-"+Date.now());
+ mostrarBanner("🔔 Prueba de alarma","Alarma suave: «pi pi, pi pi, pi pi» con vibración ligera. Se repetirá cada 30 segundos hasta que pulses «Ya lo he visto».","prueba-"+Date.now());
  if(!(typeof Notification!=="undefined")){
   mostrarBanner("⚠️ Sin notificaciones","Este navegador no admite notificaciones: descarga el .ics e impórtalo en tu calendario.");return}
  let p=Notification.permission;const permisoPrevio=p;
