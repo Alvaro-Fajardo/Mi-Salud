@@ -44,10 +44,23 @@ button.mic.escuchando{background:#c0392b;color:#fff;border-color:#c0392b;animati
 .permiso-mic ol{margin:12px 0;padding-left:34px}
 .permiso-mic li{margin:12px 0;font-size:21px}
 .permiso-mic .grande{font-size:25px;font-weight:800}
-button.reintentar-voz{display:block;width:100%;margin-top:16px;background:#0e7c66;color:#fff;border:0;border-radius:14px;padding:18px;font-size:22px;font-weight:800;cursor:pointer}
+button.reintentar-voz,button.teclado-voz{display:block;width:100%;margin-top:16px;background:#0e7c66;color:#fff;border:0;border-radius:14px;padding:18px;font-size:22px;font-weight:800;cursor:pointer}
+button.teclado-voz{background:#7d3c98}
 @keyframes pulso{50%{opacity:.55}}
 a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10px;padding:12px 16px;font-size:17px;font-weight:700;text-decoration:none}
 .pie{text-align:center;color:#5b7670;font-size:16px;font-weight:700;padding:0 14px 34px}
+
+.manual{font-size:18px;line-height:1.55}
+.manual h2{margin-top:28px;scroll-margin-top:70px}
+.manual h3{margin-top:22px}
+.manual-tabla{overflow-x:auto}
+.manual table{border-collapse:collapse;width:100%;font-size:16px}
+.manual th,.manual td{border:1px solid #b9d2c9;padding:8px;text-align:left;vertical-align:top}
+.manual th{background:#e3f0eb}
+.manual-aviso{background:#fff7e0;border:1.5px solid #e8c95a;border-radius:12px;padding:6px 14px;margin:12px 0}
+.manual code{background:#e3f0eb;border-radius:6px;padding:1px 6px;font-size:16px;word-break:break-all}
+.manual a{color:#0b5c4c;font-weight:600}
+@media print{header,nav,.aviso,#bannerAvisos,.pie,#manualImprimir,#manualArriba,.manual label,.manual .fila{display:none!important}main{padding:0}section{display:none!important}#tab-manual{display:block!important}.tarjeta{box-shadow:none}}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:480px){.dos{grid-template-columns:1fr 1fr}}
 </style>
@@ -62,6 +75,7 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 <button data-tab="constantes">Constantes</button>
 <button data-tab="avisos">🔔 Avisos</button>
 <button data-tab="ajustes">Ajustes</button>
+<button data-tab="manual">📖 Manual</button>
 </nav>
 <main>
 <div class="aviso">⚠️ Mi Salud es solo un registro personal. No sustituye el consejo, diagnóstico ni tratamiento de un profesional sanitario. Ante una urgencia, llama al 112.</div>
@@ -152,7 +166,7 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 </section>
 
 <section id="tab-ajustes">
-<div class="tarjeta"><h2>Versión 16</h2>
+<div class="tarjeta"><h2>Versión 18</h2>
 <p class="muted">Si la app se ve antigua o un cambio no aparece, pulsa este botón. Borra solo las copias guardadas de la app (cachés y service worker) y recarga la última versión. <strong>No borra tu ficha, citas, medicación ni fotos.</strong></p>
 <button class="accion" id="actualizarApp">⬆️ Actualizar a la última versión</button>
 <p class="muted" id="actualizarEstado"></p></div>
@@ -193,8 +207,170 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 <p class="muted">Primera vez: crea el proyecto en Supabase, ejecuta <code>supabase/schema.sql</code> en su editor SQL y pega aquí la URL y la clave pública anon (Project Settings &gt; API). Son datos de salud: usa una contraseña única y activa la verificación en dos pasos en Supabase y en tu correo.</p>
 </div>
 </section>
+<section id="tab-manual">
+<div class="tarjeta manual">
+<h2>📖 Manual de utilización de Mi Salud</h2>
+<p class="muted">Todo el manual dentro de la app, sin salir. Elige una sección o baja leyendo.</p>
+<label for="manualSeccion">Ir a una sección</label>
+<div class="fila" style="align-items:stretch">
+<select id="manualSeccion" style="flex:1;min-width:0">
+<option value="indice">Índice</option>
+<option value="1-que-es-mi-salud-y-donde-se-guardan-los-datos">1. Qué es Mi Salud y dónde se guardan los datos</option>
+<option value="2-abrir-e-instalar-la-app">2. Abrir e instalar la app</option>
+<option value="3-las-pestanas-una-a-una">3. Las pestañas, una a una</option>
+<option value="4-ficha-del-paciente">4. Ficha del paciente</option>
+<option value="5-copia-de-seguridad-exportar-e-importar">5. Copia de seguridad: exportar e importar</option>
+<option value="6-pruebas-y-radiografias">6. Pruebas y radiografías</option>
+<option value="7-citas">7. Citas</option>
+<option value="8-medicacion">8. Medicación</option>
+<option value="9-constantes-tension-pulsaciones-y-temperatura">9. Constantes: tensión, pulsaciones y temperatura</option>
+<option value="10-avisos-y-alarmas">10. Avisos y alarmas</option>
+<option value="11-alarmas-en-el-calendario-el-archivo-ics">11. Alarmas en el calendario: el archivo .ics</option>
+<option value="12-boton-anadir-a-google-calendar">12. Botón «Añadir a Google Calendar»</option>
+<option value="13-dictar-por-voz">13. Dictar por voz</option>
+<option value="14-ajustes-y-actualizar-la-app">14. Ajustes y actualizar la app</option>
+<option value="15-sincronizacion-en-la-nube-con-supabase-opcional">15. Sincronización en la nube con Supabase (opcional)</option>
+<option value="16-privacidad-y-seguridad">16. Privacidad y seguridad</option>
+<option value="17-ejemplos-completos-paso-a-paso">17. Ejemplos completos paso a paso</option>
+<option value="18-problemas-frecuentes">18. Problemas frecuentes</option>
+<option value="19-limitaciones-actuales">19. Limitaciones actuales</option>
+<option value="20-indice-de-botones">20. Índice de botones</option>
+</select>
+<button class="secundario" id="manualIr" type="button">Ir</button>
+</div>
+<button class="accion" id="manualImprimir" type="button">🖨️ Imprimir / Guardar PDF</button>
+<div id="manualContenido">
+<h2>📖 Manual de utilización de Mi Salud</h2>
+<p><strong>Versión 18.</strong> Este manual explica Mi Salud tal cual está ahora. Puedes leerlo sin salir de la app, en la pestaña <strong>«📖 Manual»</strong> de la barra superior, e imprimirlo o guardarlo en PDF con el botón <strong>«🖨️ Imprimir / Guardar PDF»</strong> de esa misma pestaña.</p>
+<div class="manual-aviso"><p>⚠️ <strong>Importante:</strong> Mi Salud es solo un registro personal. No sustituye el consejo, el diagnóstico ni el tratamiento de un profesional sanitario. Ante una urgencia, llama al <strong>112</strong>. No cambies tu medicación por lo que diga esta app: sigue siempre lo que te haya indicado tu médico.</p></div>
+<h2 id="indice">Índice</h2>
+<ol><li><a href="#1-que-es-mi-salud-y-donde-se-guardan-los-datos" data-manual-ir="#1-que-es-mi-salud-y-donde-se-guardan-los-datos">Qué es Mi Salud y dónde se guardan los datos</a></li><li><a href="#2-abrir-e-instalar-la-app" data-manual-ir="#2-abrir-e-instalar-la-app">Abrir e instalar la app</a></li><li><a href="#3-las-pestanas-una-a-una" data-manual-ir="#3-las-pestanas-una-a-una">Las pestañas, una a una</a></li><li><a href="#4-ficha-del-paciente" data-manual-ir="#4-ficha-del-paciente">Ficha del paciente</a></li><li><a href="#5-copia-de-seguridad-exportar-e-importar" data-manual-ir="#5-copia-de-seguridad-exportar-e-importar">Copia de seguridad: exportar e importar</a></li><li><a href="#6-pruebas-y-radiografias" data-manual-ir="#6-pruebas-y-radiografias">Pruebas y radiografías</a></li><li><a href="#7-citas" data-manual-ir="#7-citas">Citas</a></li><li><a href="#8-medicacion" data-manual-ir="#8-medicacion">Medicación</a></li><li><a href="#9-constantes-tension-pulsaciones-y-temperatura" data-manual-ir="#9-constantes-tension-pulsaciones-y-temperatura">Constantes: tensión, pulsaciones y temperatura</a></li><li><a href="#10-avisos-y-alarmas" data-manual-ir="#10-avisos-y-alarmas">Avisos y alarmas</a></li><li><a href="#11-alarmas-en-el-calendario-el-archivo-ics" data-manual-ir="#11-alarmas-en-el-calendario-el-archivo-ics">Alarmas en el calendario: el archivo .ics</a></li><li><a href="#12-boton-anadir-a-google-calendar" data-manual-ir="#12-boton-anadir-a-google-calendar">Botón «Añadir a Google Calendar»</a></li><li><a href="#13-dictar-por-voz" data-manual-ir="#13-dictar-por-voz">Dictar por voz</a></li><li><a href="#14-ajustes-y-actualizar-la-app" data-manual-ir="#14-ajustes-y-actualizar-la-app">Ajustes y actualizar la app</a></li><li><a href="#15-sincronizacion-en-la-nube-con-supabase-opcional" data-manual-ir="#15-sincronizacion-en-la-nube-con-supabase-opcional">Sincronización en la nube con Supabase (opcional)</a></li><li><a href="#16-privacidad-y-seguridad" data-manual-ir="#16-privacidad-y-seguridad">Privacidad y seguridad</a></li><li><a href="#17-ejemplos-completos-paso-a-paso" data-manual-ir="#17-ejemplos-completos-paso-a-paso">Ejemplos completos paso a paso</a></li><li><a href="#18-problemas-frecuentes" data-manual-ir="#18-problemas-frecuentes">Problemas frecuentes</a></li><li><a href="#19-limitaciones-actuales" data-manual-ir="#19-limitaciones-actuales">Limitaciones actuales</a></li><li><a href="#20-indice-de-botones" data-manual-ir="#20-indice-de-botones">Índice de botones</a></li></ol>
+<h2 id="1-que-es-mi-salud-y-donde-se-guardan-los-datos">1. Qué es Mi Salud y dónde se guardan los datos</h2>
+<p>Mi Salud es tu ficha médica personal en el móvil. Sirve para tener en un solo sitio:</p>
+<ul><li>Tu <strong>ficha</strong> (número de paciente, centro, médicos, enfermedades, alergias, operaciones y grupo sanguíneo).</li><li>Tus <strong>pruebas y radiografías</strong>, con foto si quieres.</li><li>Tus <strong>citas</strong>, con avisos antes de cada una.</li><li>Tu <strong>medicación</strong>, con alarma 10 minutos antes de cada toma.</li><li>Tus <strong>constantes</strong>: tensión, pulsaciones y temperatura, con gráfica.</li><li>Este <strong>manual</strong>, sin salir de la app.</li></ul>
+<p><strong>Dónde se guarda todo:</strong> sin conectar nada, los datos viven <strong>solo en tu dispositivo</strong> (en el navegador o en la app instalada). Las fotos de las pruebas se guardan también en el dispositivo, reducidas a un máximo de 1200 píxeles para que no ocupen demasiado. Nadie más los ve.</p>
+<p>Solo salen de tu móvil si tú lo decides:</p>
+<ul><li>Si <strong>exportas una copia</strong> (un archivo que descargas tú).</li><li>Si <strong>descargas las alarmas .ics</strong> y las importas en tu calendario.</li><li>Si pulsas <strong>«Añadir a Google Calendar»</strong> (se abre Google Calendar con los datos de esa cita o toma).</li><li>Si conectas la <strong>sincronización opcional con Supabase</strong> (tu propia cuenta en la nube).</li></ul>
+<h2 id="2-abrir-e-instalar-la-app">2. Abrir e instalar la app</h2>
+<ol><li>Abre el enlace de Mi Salud en el navegador del móvil (mejor <strong>Chrome en Android</strong>).</li><li>Para tenerla como una app, usa la opción del navegador <strong>«Añadir a pantalla de inicio»</strong> o <strong>«Instalar aplicación»</strong> (suele estar en el menú de los tres puntos ⋮).</li><li>Una vez instalada, se abre desde su icono, a pantalla completa, y <strong>funciona sin conexión</strong> para consultar y apuntar datos.</li></ol>
+<p>La cámara, el micrófono y las notificaciones necesitan que la página se abra por <strong>HTTPS</strong> (el enlace normal ya lo es) o instalada como app.</p>
+<p>Arriba del todo verás siempre el aviso de que Mi Salud no sustituye el consejo médico y de llamar al 112 en una urgencia. Debajo está la barra de pestañas; se puede desplazar hacia los lados con el dedo si no caben todas.</p>
+<h2 id="3-las-pestanas-una-a-una">3. Las pestañas, una a una</h2>
+<p>En la barra superior, de izquierda a derecha:</p>
+<div class="manual-tabla"><table><thead><tr><th>Pestaña</th><th>Para qué sirve</th></tr></thead><tbody><tr><td><strong>Ficha</strong></td><td>Tus datos de paciente y la copia de seguridad</td></tr><tr><td><strong>Pruebas</strong></td><td>Pruebas, radiografías e informes, con foto</td></tr><tr><td><strong>Citas</strong></td><td>Citas con fecha, hora, dirección y notas</td></tr><tr><td><strong>Medicación</strong></td><td>Medicamentos, dosis y horarios de toma</td></tr><tr><td><strong>Constantes</strong></td><td>Tensión, pulsaciones, temperatura y gráfica</td></tr><tr><td><strong>🔔 Avisos</strong></td><td>Próximos avisos, probar la alarma, notificaciones y descarga .ics</td></tr><tr><td><strong>Ajustes</strong></td><td>Versión y actualización, explicación de alarmas y sincronización en la nube</td></tr><tr><td><strong>📖 Manual</strong></td><td>Este manual completo, sin salir de la app</td></tr></tbody></table></div>
+<p>En Pruebas, Citas, Medicación y Constantes, cada registro guardado aparece en una tarjeta debajo del formulario, con dos botones grandes: <strong>«✏️ Editar»</strong> y <strong>«🗑️ Borrar»</strong>. Al borrar, la app pregunta <strong>«¿Borrar este registro?»</strong> antes de hacerlo. Al editar, el formulario se rellena con los datos y aparece el botón <strong>«Cancelar edición»</strong> por si te arrepientes.</p>
+<h2 id="4-ficha-del-paciente">4. Ficha del paciente</h2>
+<p>En la pestaña <strong>Ficha</strong>, tarjeta <strong>«Ficha del paciente»</strong>, puedes rellenar:</p>
+<ul><li><strong>Número de paciente</strong></li><li><strong>Nombre del paciente</strong></li><li><strong>Número de ficha (si existe)</strong></li><li><strong>Centro de referencia</strong></li><li><strong>Médico especialista</strong></li><li><strong>Médico del CAP</strong></li><li><strong>Nombre del CAP</strong></li><li><strong>Grupo sanguíneo</strong> (selector: 0−, 0+, A−, A+, B−, B+, AB−, AB+)</li><li><strong>Enfermedades conocidas</strong></li><li><strong>Alergias</strong></li><li><strong>Operaciones</strong></li><li><strong>Otros problemas de salud</strong></li></ul>
+<p>Todos los campos son opcionales: rellena solo lo que sepas. Cuando termines, pulsa el botón verde grande <strong>«Guardar ficha»</strong>. Debajo aparecerá <strong>«✅ Ficha guardada el …»</strong> con la fecha y la hora, para que sepas que quedó guardada.</p>
+<p>Consejo: en <strong>Alergias</strong> escribe también las alergias a medicamentos, aunque sea con tus palabras. Es de lo primero que preguntan en urgencias.</p>
+<h2 id="5-copia-de-seguridad-exportar-e-importar">5. Copia de seguridad: exportar e importar</h2>
+<p>En la pestaña <strong>Ficha</strong>, tarjeta <strong>«Copia de seguridad»</strong>:</p>
+<ul><li><strong>«⬇️ Exportar copia»</strong>: descarga un archivo llamado <code>mi-salud-copia-AAAA-MM-DD.json</code> con <strong>todos tus datos, incluidas las fotos</strong>. Guárdalo en un sitio seguro (contiene datos de salud): por ejemplo, en tu nube personal o enviándotelo a tu propio correo.</li><li><strong>«⬆️ Importar copia»</strong>: elige un archivo de copia anterior. La app te avisará: <strong>«Importar reemplazará todos los datos actuales. ¿Seguir?»</strong>. Si aceptas, sustituye todo por lo de la copia y recarga la app. Si el archivo no es una copia válida de Mi Salud, te lo dirá y no tocará nada.</li></ul>
+<p>Haz una copia de vez en cuando y <strong>antes de cambiar de móvil</strong>: en el móvil nuevo abres Mi Salud e importas la copia, y lo tendrás todo como estaba.</p>
+<div class="manual-aviso"><p>⚠️ Importar <strong>reemplaza</strong> los datos del dispositivo. Si en el móvil nuevo ya habías apuntado algo, se perderá al importar. Exporta antes una copia de ese móvil si quieres conservarlo.</p></div>
+<h2 id="6-pruebas-y-radiografias">6. Pruebas y radiografías</h2>
+<p>En la pestaña <strong>Pruebas</strong>, tarjeta <strong>«Nueva prueba o radiografía»</strong>:</p>
+<ol><li><strong>Fecha</strong>: viene puesta la de hoy; cámbiala si la prueba fue otro día.</li><li><strong>Tipo</strong>: elige en el selector: Radiografía, Análisis, Ecografía, Resonancia / TAC, Electrocardiograma, Informe u Otro.</li><li><strong>Descripción</strong>: escribe qué es y el resultado, con tus palabras. Ejemplo: «Radiografía de tórax, todo normal».</li><li><strong>Foto (cámara o galería)</strong>: toca el campo de foto. El móvil te ofrecerá hacer la foto con la cámara o elegirla de la galería, según el navegador. Al elegirla verás una vista previa debajo. La foto se reduce sola a un máximo de 1200 píxeles.</li><li>Pulsa <strong>«Guardar prueba»</strong>.</li></ol>
+<p>Las pruebas guardadas se ordenan <strong>de la más reciente a la más antigua</strong>, con su fecha, descripción y foto.</p>
+<p>Para corregir una prueba, pulsa <strong>«✏️ Editar»</strong> en su tarjeta: el formulario se rellena y el título cambia a <strong>«Editar prueba»</strong>. Si no eliges una foto nueva, <strong>se conserva la foto que ya tenía</strong>. Pulsa <strong>«Guardar prueba»</strong> para aplicar los cambios o <strong>«Cancelar edición»</strong> para dejarlo como estaba.</p>
+<p>Al <strong>borrar</strong> una prueba se borra también su foto del dispositivo.</p>
+<h2 id="7-citas">7. Citas</h2>
+<p>En la pestaña <strong>Citas</strong>, tarjeta <strong>«Nueva cita»</strong>, puedes escribir a mano o dictar por voz (ver el apartado 13).</p>
+<p>Campos:</p>
+<ul><li><strong>Con quién</strong>: por ejemplo «Dr. García, cardiología».</li><li><strong>Dirección</strong>: centro, calle, planta…</li><li><strong>Fecha</strong> y <strong>Hora</strong>.</li><li><strong>Notas</strong>: por ejemplo «Llevar análisis, ir en ayunas».</li></ul>
+<p>Pulsa <strong>«Guardar cita»</strong>. Las citas se ordenan <strong>de la más próxima a la más lejana</strong> y cada una muestra fecha, hora, dirección y notas, además del botón azul <strong>«📅 Añadir a Google Calendar»</strong> (apartado 12).</p>
+<p><strong>Avisos de citas:</strong> la app avisa <strong>2 días antes, 1 día antes y 3 horas antes</strong> de cada cita. Las citas <strong>no</strong> avisan 10 minutos antes; eso es solo para la medicación. Si creas una cita para dentro de menos de 3 horas, te avisará <strong>en el momento de guardarla</strong>.</p>
+<p>Al guardar una cita sale un cartel verde <strong>«✅ Guardado»</strong> con botones para añadirla a Google Calendar, descargar las alarmas .ics exactas o activar notificaciones. Léelo con calma: ahí se explica cómo asegurarte de que el móvil suene (apartados 10 a 12).</p>
+<p>Editar y borrar funcionan como en Pruebas, con <strong>«✏️ Editar»</strong>, <strong>«🗑️ Borrar»</strong> y <strong>«Cancelar edición»</strong>. Si cambias una cita que ya habías importado al calendario con el .ics, vuelve a descargar e importar el .ics y borra el evento antiguo del calendario para no duplicar avisos.</p>
+<h2 id="8-medicacion">8. Medicación</h2>
+<p>En la pestaña <strong>Medicación</strong>, tarjeta <strong>«Nueva medicación»</strong>, puedes escribir a mano o dictar por voz (apartado 13).</p>
+<p>Campos:</p>
+<ul><li><strong>Nombre</strong> (obligatorio): por ejemplo «Enalapril». Si lo dejas vacío, la app te pedirá que lo escribas.</li><li><strong>Gramaje / dosis</strong>: por ejemplo «10 mg».</li><li><strong>Cantidad diaria</strong>: por ejemplo «1 comprimido».</li><li><strong>Horarios</strong>: escríbelos como horas con dos puntos, por ejemplo <strong>«08:00 y 20:00»</strong>. Así la app detecta cada toma y crea su alarma. Si escribes «por la mañana» sin hora, no podrá crear la alarma de esa toma.</li><li><strong>Notas</strong>: por ejemplo «Con comida, para la tensión».</li></ul>
+<p>Pulsa <strong>«Guardar medicación»</strong>. Cada medicamento guardado muestra su nombre, dosis, cantidad, horarios y notas, y un botón azul por cada horario: <strong>«📅 Google Calendar: toma diaria HH:MM»</strong> (apartado 12).</p>
+<p><strong>Alarma de medicación:</strong> suena <strong>10 minutos antes de cada toma</strong>, todos los días, mientras el medicamento siga en la lista. Si dejas de tomar algo, bórralo de la lista (o edita sus horarios) y vuelve a importar el .ics si lo usas.</p>
+<p>Al guardar sale el mismo cartel verde <strong>«✅ Guardado»</strong> que en Citas, con los botones de Google Calendar, .ics y notificaciones.</p>
+<h2 id="9-constantes-tension-pulsaciones-y-temperatura">9. Constantes: tensión, pulsaciones y temperatura</h2>
+<p>En la pestaña <strong>Constantes</strong>, tarjeta <strong>«Nuevo registro»</strong>:</p>
+<ol><li><strong>Fecha</strong> y <strong>Hora</strong>: vienen puestas las de ahora; cámbialas si el registro es de otro momento.</li><li><strong>Tensión sistólica (alta)</strong> y <strong>Tensión diastólica (baja)</strong>: por ejemplo 120 y 80.</li><li><strong>Pulsaciones (lpm)</strong>: por ejemplo 70.</li><li><strong>Temperatura (°C)</strong>: por ejemplo 36,5.</li><li>Pulsa <strong>«Guardar registro»</strong>.</li></ol>
+<p>Solo hace falta rellenar <strong>al menos un valor</strong>; los demás pueden quedar vacíos.</p>
+<p>Debajo verás la <strong>Gráfica</strong> con los <strong>últimos 30 registros</strong>: sistólica en rojo, diastólica en azul, pulsaciones en verde y temperatura en naranja. La temperatura se multiplica por 3 solo en el dibujo, para que se vea en la misma escala que la tensión; el valor real es el que escribiste. Hacen falta al menos 2 registros para que se dibuje.</p>
+<p>La lista de registros se agrupa <strong>por día, del más reciente al más antiguo</strong>, con la hora y los valores de cada medición. Editar y borrar, como en el resto: <strong>«✏️ Editar»</strong>, <strong>«🗑️ Borrar»</strong>, <strong>«Cancelar edición»</strong>.</p>
+<p>Mi Salud <strong>no interpreta</strong> tus constantes: solo las guarda y las dibuja. Si un valor te preocupa, coméntalo con tu médico o llama al 112 si te encuentras mal.</p>
+<h2 id="10-avisos-y-alarmas">10. Avisos y alarmas</h2>
+<p>En la pestaña <strong>🔔 Avisos</strong> ves los <strong>próximos avisos</strong> (hasta 30): cada tarjeta dice qué es y cuándo sonará el aviso. Si un aviso ya venció y no lo confirmaste, sale marcado como <strong>«⚠️ vencido sin confirmar»</strong>.</p>
+<p>Cuándo avisa cada cosa:</p>
+<ul><li><strong>📅 Citas:</strong> 2 días antes, 1 día antes y 3 horas antes.</li><li><strong>💊 Medicación:</strong> 10 minutos antes de cada toma, cada día.</li></ul>
+<p><strong>Cómo suena:</strong> un tono de campanitas agradable con vibración ligera. Se repite <strong>cada 30 segundos</strong> hasta que pulses el botón rojo grande <strong>«🛑 Parar alarma — Ya lo he visto»</strong> del aviso que sale en pantalla. Solo al confirmar se marca como visto; si cierras sin confirmar, al reabrir la app volverá a avisarte.</p>
+<p>En la pestaña 🔔 Avisos tienes estos botones:</p>
+<ul><li><strong>«🔔 Probar alarma ahora»</strong>: lanza la alarma de prueba para que oigas cómo suena. Mientras suena aparece al lado el botón <strong>«🛑 Parar»</strong>.</li><li><strong>«🔔 Activar notificaciones»</strong>: pide el permiso de notificaciones. Cuando el móvil pregunte, pulsa <strong>«Permitir»</strong>.</li><li><strong>«📅 Descargar alarmas para el calendario (.ics)»</strong>: descarga el archivo de alarmas exactas (apartado 11).</li><li>Casilla <strong>«Descargar el .ics automáticamente cada vez que guarde una cita o medicación»</strong>: si la marcas, cada vez que guardes se descargará el .ics solo, para que lo importes sin tener que acordarte.</li></ul>
+<p>El estado de las notificaciones se muestra en esa pestaña con un cartel: activadas, sin activar o bloqueadas.</p>
+<div class="manual-aviso"><p>⚠️ <strong>Muy importante:</strong> con la app <strong>cerrada del todo</strong>, el aviso puede no sonar hasta que la abras. Para que el móvil suene siempre, <strong>importa el .ics en tu calendario</strong> (apartado siguiente). Las notificaciones de la app ayudan con la app abierta o instalada, pero el calendario es lo que avisa con la app cerrada.</p></div>
+<p>Si las notificaciones están <strong>bloqueadas</strong>, hay que desbloquearlas en los ajustes del navegador para esta página (en Chrome: menú ⋮ → Ajustes → Configuración de sitios → Notificaciones, buscar Mi Salud y poner Permitir). Y aun así, importa también el .ics.</p>
+<h2 id="11-alarmas-en-el-calendario-el-archivo-ics">11. Alarmas en el calendario: el archivo .ics</h2>
+<p>El archivo <strong>.ics</strong> es el sistema que hace que tu móvil avise <strong>aunque Mi Salud esté cerrada</strong>: las alarmas quedan en la app de Calendario del teléfono, que siempre está activa.</p>
+<p>Cómo hacerlo, paso a paso:</p>
+<ol><li>Ve a la pestaña <strong>🔔 Avisos</strong> (o a <strong>Ajustes</strong>).</li><li>Pulsa <strong>«📅 Descargar alarmas para el calendario (.ics)»</strong>. Se descarga el archivo <code>mi-salud-alarmas.ics</code> con todas tus citas y tomas diarias, y la app te dice cuántas citas y tomas incluye.</li><li><strong>Abre el archivo descargado</strong> (desde la notificación de descarga o desde la carpeta Descargas).</li><li>Elige tu app de <strong>Calendario</strong> para importarlo y confirma.</li><li>Listo: el calendario avisará de las citas 2 días antes, 1 día antes y 3 horas antes, y de la medicación 10 minutos antes de cada toma, todos los días.</li></ol>
+<p>Ten en cuenta:</p>
+<ul><li>Si <strong>cambias o borras</strong> citas u horarios, el calendario no se entera solo: vuelve a descargar e importar el .ics, y <strong>borra los eventos antiguos</strong> importados para no tener avisos duplicados.</li><li>Si marcas la casilla de descarga automática en 🔔 Avisos o en Ajustes, el .ics se descargará solo cada vez que guardes una cita o medicación; aun así tienes que abrirlo e importarlo tú.</li><li>Si no tienes citas ni medicación con horarios, la app te dirá que no hay nada que exportar.</li></ul>
+<h2 id="12-boton-anadir-a-google-calendar">12. Botón «Añadir a Google Calendar»</h2>
+<p>Al guardar una cita o una medicación, y también en cada tarjeta de las listas, tienes el botón azul <strong>«📅 Añadir a Google Calendar»</strong> (en medicación, un botón por horario: <strong>«📅 Google Calendar: toma diaria HH:MM»</strong>).</p>
+<p>Al pulsarlo se abre <strong>Google Calendar</strong> con el título, la fecha y hora, el lugar y las notas ya rellenos. Solo tienes que pulsar <strong>«Guardar»</strong> en Google. La medicación se crea como evento diario que se repite.</p>
+<p>Dos cosas que debes saber:</p>
+<ul><li><strong>No es automático del todo:</strong> hay que pulsar Guardar en Google. Que se cree solo, sin tocar nada, requeriría conectar tu cuenta de Google a Mi Salud con permiso de calendario, y eso <strong>aún no está conectado</strong>.</li><li><strong>Google no deja precargar nuestros recordatorios exactos</strong> en ese botón: aplicará tu notificación predeterminada de Google Calendar. Los avisos exactos (2 días / 1 día / 3 horas y 10 minutos) van en el <strong>.ics</strong> del apartado anterior. Puedes usar las dos cosas a la vez.</li></ul>
+<h2 id="13-dictar-por-voz">13. Dictar por voz</h2>
+<p>En <strong>Citas</strong> y <strong>Medicación</strong> puedes rellenar hablando, sin teclear. Hay dos formas:</p>
+<ul><li>El botón morado grande <strong>«🎤 Dictar cita por voz»</strong> o <strong>«🎤 Dictar medicación por voz»</strong>, arriba del formulario. Dices la frase completa y la app rellena lo que entiende.</li><li>El micrófono <strong>🎤</strong> que hay junto a cada campo, para dictar solo ese campo.</li></ul>
+<p>Ejemplos de frases que entiende:</p>
+<ul><li>«Cita con cardiología <strong>mañana a las diez y media</strong>».</li><li>«Cita con el doctor García <strong>el 23 de diciembre a las nueve</strong>».</li><li>«<strong>Pasado mañana</strong> a las <strong>cinco de la tarde</strong>».</li><li>«Tomar enalapril 10 miligramos, un comprimido <strong>a las ocho de la mañana y a las ocho de la noche</strong>».</li></ul>
+<p>Entiende fechas como hoy, mañana, pasado mañana, «dentro de tres días», un día concreto del mes y el día de la semana; y horas como «y media», «y cuarto», «menos cuarto» y mañana/tarde/noche. En medicación detecta varios horarios en la misma frase.</p>
+<p><strong>La app nunca guarda sola:</strong> rellena los campos y tú los revisas y corriges antes de pulsar Guardar. El texto completo dictado queda también en Notas, por si algo no se rellenó bien.</p>
+<p><strong>Permiso de micrófono:</strong> al pulsar Dictar, el móvil puede preguntar si permites el micrófono. Pulsa <strong>«Permitir»</strong> en el aviso <strong>real del móvil</strong> (el cartel de Mi Salud no tiene botones; es solo un aviso). Si el micrófono estaba bloqueado para esta página, la app te lo explicará y te ofrecerá el botón <strong>«⌨️ Dictar con el teclado»</strong>, que te lleva al campo para que uses el micrófono del teclado del móvil, y <strong>«🎤 Volver a intentarlo»</strong>.</p>
+<p>Para desbloquear el micrófono en Chrome: menú ⋮ → Ajustes → Configuración de sitios → Micrófono, busca Mi Salud y pon <strong>Permitir</strong> (o bórrala de la lista de bloqueados). El dictado necesita un navegador compatible, como <strong>Chrome en Android</strong>, y la página en HTTPS o instalada.</p>
+<h2 id="14-ajustes-y-actualizar-la-app">14. Ajustes y actualizar la app</h2>
+<p>En la pestaña <strong>Ajustes</strong> encontrarás:</p>
+<ul><li><strong>Versión</strong>: el número de versión que tienes cargada (también se ve al pie de la app). Sirve para comprobar de un vistazo si tu móvil ya tiene la última.</li><li>Botón <strong>«⬆️ Actualizar a la última versión»</strong>: si la app se ve antigua o un cambio no aparece, púlsalo. Borra solo las copias guardadas de la app (cachés) y recarga la última versión. <strong>No borra tu ficha, citas, medicación ni fotos.</strong></li><li><strong>🔔 Alarmas de citas y medicación</strong>: la explicación completa de alarmas, con los mismos botones que en 🔔 Avisos: <strong>«🔔 Probar alarma ahora»</strong>, <strong>«🛑 Parar»</strong> mientras suena, <strong>«🔔 Activar notificaciones»</strong>, <strong>«📅 Descargar .ics»</strong> y la casilla de descarga automática del .ics.</li><li><strong>Sincronización en la nube (opcional)</strong>: el apartado siguiente.</li></ul>
+<h2 id="15-sincronizacion-en-la-nube-con-supabase-opcional">15. Sincronización en la nube con Supabase (opcional)</h2>
+<p>Sin conectar nada, Mi Salud funciona solo en tu dispositivo, y eso está bien. La sincronización es <strong>opcional</strong> y sirve para guardar tu copia completa (datos y fotos) en <strong>tu propia cuenta gratuita de Supabase</strong> y bajarla en otro móvil. Cada usuario solo puede ver su copia.</p>
+<p>En <strong>Ajustes → Sincronización en la nube (opcional)</strong>:</p>
+<ol><li>Pega la <strong>URL del proyecto Supabase</strong> y la <strong>clave pública anon</strong> de tu proyecto.</li><li>Escribe tu <strong>correo</strong> y una <strong>contraseña de Mi Salud</strong> (única, que no uses en otros sitios).</li><li>La primera vez pulsa <strong>«Crear cuenta»</strong>; si te pide confirmar el correo, revísalo y luego pulsa <strong>«Iniciar sesión»</strong>. En visitas siguientes, <strong>«Iniciar sesión»</strong> directamente.</li><li>Con la sesión iniciada verás <strong>«✅ Conectado como tu correo»</strong> y la fecha de la última sincronización.</li><li><strong>«⬆️ Subir copia ahora»</strong> guarda tu copia completa en la nube y te dice cuántas fotos incluye.</li><li><strong>«⬇️ Bajar copia de la nube»</strong> trae la copia guardada. Antes de hacerlo te avisa de que <strong>reemplazará todos los datos de este dispositivo</strong> y te pide confirmación.</li><li>Casilla <strong>«Sincronización automática tras cambios»</strong>: si está marcada, cada cambio que hagas se sube solo a los pocos segundos.</li><li><strong>«Desconectar»</strong> cierra la sincronización en este dispositivo; tus datos locales se quedan donde están.</li></ol>
+<div class="manual-aviso"><p>⚠️ Si usas la sincronización en dos móviles a la vez sin conexión, al subir ganará la <strong>última copia subida</strong>. Y si bajas una copia antigua, reemplazarás lo que tengas en ese móvil: ante la duda, exporta antes una copia local (apartado 5).</p></div>
+<p>La primera vez hay que crear el proyecto en Supabase y ejecutar su tabla de copias; si alguien te preparó Mi Salud, pídele que te deje la URL y la clave ya puestas. Son datos de salud: usa contraseña única y activa la verificación en dos pasos en Supabase y en tu correo.</p>
+<h2 id="16-privacidad-y-seguridad">16. Privacidad y seguridad</h2>
+<ul><li><strong>Sin conectar:</strong> tus datos no salen del dispositivo. Quien coja tu móvil desbloqueado podría verlos, así que protege el móvil con PIN, huella o patrón.</li><li><strong>Copia exportada:</strong> el archivo contiene tus datos de salud y fotos. Guárdalo en un sitio seguro y no lo compartas por canales que no controles.</li><li><strong>Google Calendar:</strong> al pulsar su botón, los datos de esa cita o toma pasan a tu cuenta de Google.</li><li><strong>Supabase:</strong> tu copia queda en tu cuenta; cada usuario solo accede a la suya. Usa contraseña única y verificación en dos pasos.</li><li><strong>Fotos:</strong> se reducen a 1200 píxeles antes de guardarse, pero siguen siendo fotos de tus pruebas: trátalas como datos sensibles.</li><li>Mi Salud no vende ni comparte tus datos; no hay publicidad ni cuentas obligatorias.</li></ul>
+<h2 id="17-ejemplos-completos-paso-a-paso">17. Ejemplos completos paso a paso</h2>
+<h3>Ejemplo A: apuntar una cita y que el móvil avise seguro</h3>
+<ol><li>Pestaña <strong>Citas</strong> → botón morado <strong>«🎤 Dictar cita por voz»</strong>.</li><li>Di: «Cita con cardiología mañana a las diez y media en el hospital».</li><li>Revisa los campos rellenados y corrige lo que haga falta. Añade en <strong>Notas</strong>: «Llevar análisis».</li><li>Pulsa <strong>«Guardar cita»</strong>.</li><li>En el cartel verde, pulsa <strong>«📅 Descargar alarmas (.ics) con avisos exactos»</strong>, abre el archivo y elige tu <strong>Calendario</strong> para importarlo.</li><li>Así el móvil avisará 2 días antes, 1 día antes y 3 horas antes, aunque Mi Salud esté cerrada.</li></ol>
+<h3>Ejemplo B: medicación dos veces al día</h3>
+<ol><li>Pestaña <strong>Medicación</strong> → escribe <strong>Nombre</strong>: «Enalapril», <strong>Gramaje / dosis</strong>: «10 mg», <strong>Cantidad diaria</strong>: «1 comprimido», <strong>Horarios</strong>: «08:00 y 20:00».</li><li>Pulsa <strong>«Guardar medicación»</strong>.</li><li>Descarga e importa el <strong>.ics</strong> como en el ejemplo A.</li><li>El móvil avisará cada día a las 07:50 y a las 19:50, 10 minutos antes de cada toma.</li></ol>
+<h3>Ejemplo C: guardar una radiografía con foto</h3>
+<ol><li>Pestaña <strong>Pruebas</strong> → <strong>Tipo</strong>: «Radiografía», <strong>Descripción</strong>: «Radiografía de rodilla derecha».</li><li>Toca <strong>Foto</strong> y haz la foto del informe o elige la imagen de la galería.</li><li>Comprueba la vista previa y pulsa <strong>«Guardar prueba»</strong>.</li></ol>
+<h3>Ejemplo D: cambiar de móvil sin perder nada</h3>
+<ol><li>En el móvil viejo: <strong>Ficha → «⬇️ Exportar copia»</strong> y guarda el archivo donde puedas recogerlo.</li><li>En el móvil nuevo: abre Mi Salud, ve a <strong>Ficha → «⬆️ Importar copia»</strong> y elige el archivo.</li><li>Confirma el reemplazo. La app se recarga con todos tus datos y fotos.</li><li>Vuelve a descargar e importar el <strong>.ics</strong> en el calendario del móvil nuevo y activa las notificaciones.</li></ol>
+<h2 id="18-problemas-frecuentes">18. Problemas frecuentes</h2>
+<p><strong>La alarma no sonó con la app cerrada.</strong> Es lo esperado si no importaste el .ics: con la app cerrada del todo, el aviso puede no sonar hasta abrirla. Descarga el .ics en 🔔 Avisos e impórtalo en tu calendario. Activa también las notificaciones.</p>
+<p><strong>No me deja activar las notificaciones / salen bloqueadas.</strong> Desbloquéalas en Chrome: menú ⋮ → Ajustes → Configuración de sitios → Notificaciones, busca Mi Salud y pon Permitir. Después vuelve a 🔔 Avisos y pulsa «Activar notificaciones». El .ics sigue siendo la vía segura.</p>
+<p><strong>El dictado no funciona o nunca me pregunta el permiso.</strong> Comprueba el permiso de micrófono del sitio en Chrome: menú ⋮ → Ajustes → Configuración de sitios → Micrófono, busca Mi Salud y pon Permitir. Si aun así no dicta, usa el botón «⌨️ Dictar con el teclado» que ofrece la app, o el micrófono del teclado del móvil en cada campo. El dictado necesita Chrome en Android y página HTTPS o app instalada.</p>
+<p><strong>Dicté la cita pero la fecha u hora salió mal.</strong> La app rellena lo que entiende y nunca guarda sola: corrige los campos a mano antes de guardar. El texto completo dictado queda en Notas para que puedas consultarlo.</p>
+<p><strong>La medicación no crea alarma.</strong> Revisa el campo Horarios: debe llevar horas como «08:00 y 20:00». Sin hora con dos puntos no hay toma que avisar. Después vuelve a importar el .ics.</p>
+<p><strong>Me llegan avisos duplicados del calendario.</strong> Importaste el .ics más de una vez. Borra en tu calendario los eventos antiguos de Mi Salud y deja solo la última importación.</p>
+<p><strong>La app se ve antigua o no aparece un cambio.</strong> Ve a Ajustes y pulsa «⬆️ Actualizar a la última versión». No borra tus datos. Comprueba que el número de versión del pie es el nuevo.</p>
+<p><strong>Cambié de móvil y no tengo mis datos.</strong> Los datos viven en el dispositivo: importa la copia que exportaste del móvil viejo (Ficha → Importar copia) o baja la copia de la nube si tenías la sincronización conectada. Sin copia ni sincronización, los datos del móvil viejo no se pueden recuperar desde el nuevo.</p>
+<p><strong>Bajé la copia de la nube y perdí lo que tenía aquí.</strong> Bajar reemplaza los datos del dispositivo, como avisa la confirmación. Si tenías una copia exportada de este móvil, impórtala para volver atrás.</p>
+<p><strong>La foto de una prueba no se ve.</strong> Edita la prueba y vuelve a elegir la foto; al guardar sin foto nueva se conserva la anterior, pero si la foto se borró al borrar la prueba, hay que volver a añadirla.</p>
+<h2 id="19-limitaciones-actuales">19. Limitaciones actuales</h2>
+<p>Para que sepas exactamente qué hace y qué no hace Mi Salud hoy:</p>
+<ul><li><strong>No interpreta tu salud:</strong> no diagnostica, no valora constantes ni recomienda tratamientos. Es un registro personal.</li><li><strong>Alarmas con la app cerrada:</strong> dependen de importar el .ics en el calendario. Sin eso, el aviso puede esperar a que abras la app.</li><li><strong>Google Calendar no es automático del todo:</strong> hay que pulsar Guardar en Google, y sus recordatorios serán los predeterminados de tu cuenta, no los exactos de Mi Salud. La conexión automática con tu cuenta de Google aún no está disponible.</li><li><strong>Dictado:</strong> depende del navegador (Chrome en Android) y del permiso de micrófono del sitio; puede entender mal nombres o fechas, por eso siempre revisas antes de guardar.</li><li><strong>Sincronización:</strong> es opcional y manual de conectar; si dos dispositivos suben copias, gana la última. Sin sincronización ni copia exportada, los datos solo están en ese dispositivo.</li><li><strong>Constantes:</strong> solo tensión, pulsaciones y temperatura. No hay peso ni glucosa por ahora.</li><li><strong>Una sola persona por instalación:</strong> la ficha es de un paciente. Para otra persona, usa Mi Salud en su propio móvil o navegador.</li></ul>
+<h2 id="20-indice-de-botones">20. Índice de botones</h2>
+<div class="manual-tabla"><table><thead><tr><th>Botón</th><th>Dónde está</th><th>Qué hace</th></tr></thead><tbody><tr><td><strong>Guardar ficha</strong></td><td>Ficha</td><td>Guarda tus datos de paciente</td></tr><tr><td><strong>⬇️ Exportar copia</strong></td><td>Ficha</td><td>Descarga la copia completa con fotos</td></tr><tr><td><strong>⬆️ Importar copia</strong></td><td>Ficha</td><td>Restaura una copia, reemplazando los datos</td></tr><tr><td><strong>Guardar prueba</strong></td><td>Pruebas</td><td>Guarda la prueba o radiografía</td></tr><tr><td><strong>🎤 Dictar cita por voz</strong></td><td>Citas</td><td>Rellena la cita hablando</td></tr><tr><td><strong>Guardar cita</strong></td><td>Citas</td><td>Guarda la cita y muestra el cartel de avisos</td></tr><tr><td><strong>🎤 Dictar medicación por voz</strong></td><td>Medicación</td><td>Rellena la medicación hablando</td></tr><tr><td><strong>Guardar medicación</strong></td><td>Medicación</td><td>Guarda el medicamento y sus horarios</td></tr><tr><td><strong>Guardar registro</strong></td><td>Constantes</td><td>Guarda tensión, pulsaciones o temperatura</td></tr><tr><td><strong>✏️ Editar</strong></td><td>Cada tarjeta</td><td>Rellena el formulario para corregir</td></tr><tr><td><strong>🗑️ Borrar</strong></td><td>Cada tarjeta</td><td>Borra el registro, pidiendo confirmación</td></tr><tr><td><strong>Cancelar edición</strong></td><td>Formularios</td><td>Deja de editar sin guardar cambios</td></tr><tr><td><strong>📅 Añadir a Google Calendar</strong></td><td>Citas y medicación</td><td>Abre Google Calendar con los datos rellenos</td></tr><tr><td><strong>🔔 Probar alarma ahora</strong></td><td>🔔 Avisos y Ajustes</td><td>Lanza la alarma de prueba</td></tr><tr><td><strong>🛑 Parar</strong> / <strong>🛑 Parar alarma — Ya lo he visto</strong></td><td>Al sonar</td><td>Detiene la alarma y la marca como vista</td></tr><tr><td><strong>🔔 Activar notificaciones</strong></td><td>🔔 Avisos y Ajustes</td><td>Pide el permiso de notificaciones</td></tr><tr><td><strong>📅 Descargar alarmas para el calendario (.ics)</strong></td><td>🔔 Avisos</td><td>Descarga las alarmas exactas para importar</td></tr><tr><td><strong>⬆️ Actualizar a la última versión</strong></td><td>Ajustes</td><td>Recarga la app nueva sin borrar datos</td></tr><tr><td><strong>Crear cuenta</strong> / <strong>Iniciar sesión</strong></td><td>Ajustes</td><td>Conecta la sincronización con Supabase</td></tr><tr><td><strong>⬆️ Subir copia ahora</strong></td><td>Ajustes</td><td>Sube tu copia completa a la nube</td></tr><tr><td><strong>⬇️ Bajar copia de la nube</strong></td><td>Ajustes</td><td>Baja la copia, reemplazando los datos locales</td></tr><tr><td><strong>Desconectar</strong></td><td>Ajustes</td><td>Cierra la sincronización en este dispositivo</td></tr><tr><td><strong>📖 Manual</strong></td><td>Barra superior</td><td>Abre este manual sin salir de la app</td></tr><tr><td><strong>🖨️ Imprimir / Guardar PDF</strong></td><td>📖 Manual</td><td>Imprime el manual o lo guarda en PDF</td></tr></tbody></table></div>
+<hr>
+<p>*Mi Salud · Manual de la versión 18. Si algo de este manual no coincide con lo que ves en tu móvil, actualiza la app en Ajustes y vuelve a mirarlo.*</p>
+</div>
+<button class="secundario" id="manualArriba" type="button" style="width:100%;margin-top:16px">↑ Volver al índice</button>
+</div>
+</section>
 </main>
-<footer class="pie">Mi Salud · Versión 16</footer>
+<footer class="pie">Mi Salud · Versión 18</footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -625,31 +801,50 @@ function mostrarEsperaPermiso(estadoEl){
   "<p>Este cartel se quita solo en unos segundos. Si no sale ninguna pregunta, empezará a escuchar solo.</p>");
  /* Que el cartel no se quede ocupando la pantalla si no hay aviso del móvil. */
  if(estadoEl)estadoEl._panelVozTimer=setTimeout(()=>quitarPanelVoz(estadoEl),4000)}
-function mostrarMicrofonoBloqueado(estadoEl,reintentar,codigo){
- if(estadoEl)estadoEl.textContent="⛔ El micrófono está bloqueado para Mi Salud. (Código del error: "+(codigo||"desconocido")+")";
- const panel=panelVoz(estadoEl,"<h3>⛔ El micrófono está bloqueado</h3>"+
-  '<p class="grande">Hay que permitirlo una vez. Haz esto, despacio:</p>'+
-  "<ol>"+
-  "<li>Si Mi Salud está instalada como app: abre <strong>Ajustes del móvil → Aplicaciones → Mi Salud</strong> (o Chrome) <strong>→ Permisos → Micrófono → Permitir mientras se usa la aplicación</strong>.</li>"+
-  "<li>Si la abres en el navegador: toca el <strong>candado 🔒</strong> junto a la dirección (o los <strong>tres puntos ⋮</strong>) → <strong>«Permisos»</strong> → <strong>«Micrófono» → «Permitir»</strong>.</li>"+
-  "<li>Vuelve a Mi Salud y pulsa el botón verde de abajo.</li>"+
-  "</ol>"+
-  '<p>Si ya lo permitiste y sigue saliendo esto, apunta este dato para revisarlo: <strong>código del error: '+esc(codigo||"desconocido")+"</strong>.</p>"+
-  '<button class="reintentar-voz" type="button">🎤 Ya lo he permitido. Volver a intentarlo</button>',true);
- panel.querySelector(".reintentar-voz").onclick=()=>{quitarPanelVoz(estadoEl);reintentar()}}
-function dictar(estadoEl,boton,alTexto){
+function mostrarMicrofonoBloqueado(estadoEl,reintentar,codigo,campoFallback,microPermitido){
+ /* Cartel corto: nada de chorrera de pasos. Si el micrófono ya está
+    permitido pero el dictado de la página falla igual (pasa en la app
+    instalada en Android), no se manda a nadie a Ajustes otra vez:
+    se ofrece dictar con el micrófono del teclado, que sí funciona. */
+ const titulo=microPermitido?"🎤 Usa el micrófono del teclado":"🎤 Falta permitir el micrófono";
+ const texto=microPermitido
+  ?"Tu móvil sí deja usar el micrófono, pero no el dictado de esta página. No hay que tocar más ajustes: toca el botón de abajo y dicta con el micrófono del teclado."
+  :"Cuando el móvil te lo pregunte, pulsa «Permitir». Si no te pregunta nada, dicta con el micrófono del teclado con el botón de abajo.";
+ if(estadoEl)estadoEl.textContent=titulo+". "+texto;
+ const panel=panelVoz(estadoEl,"<h3>"+titulo+"</h3>"+
+  '<p class="grande">'+texto+"</p>"+
+  '<button class="teclado-voz" type="button">⌨️ Dictar con el teclado</button>'+
+  '<button class="reintentar-voz" type="button">🎤 Volver a intentarlo</button>',true);
+ panel.querySelector(".reintentar-voz").onclick=()=>{quitarPanelVoz(estadoEl);reintentar()};
+ panel.querySelector(".teclado-voz").onclick=()=>{
+  quitarPanelVoz(estadoEl);
+  const campo=campoFallback?$(campoFallback):null;
+  if(campo){campo.scrollIntoView({behavior:"smooth",block:"center"});campo.focus()}
+  if(estadoEl)estadoEl.textContent="⌨️ Ya estás en el campo. Toca el micrófono 🎤 del teclado del móvil y habla."}}
+async function dictar(estadoEl,boton,alTexto,campoFallback){
  const rec=reconocimientoVoz();
  if(!rec||!window.isSecureContext){
-  if(estadoEl)estadoEl.textContent=MENSAJE_SIN_VOZ;
-  panelVoz(estadoEl,"<h3>🎤 Dictado no disponible</h3><p>"+esc(MENSAJE_SIN_VOZ)+"</p>",true);return}
+  mostrarMicrofonoBloqueado(estadoEl,()=>dictar(estadoEl,boton,alTexto,campoFallback),
+   "sin-dictado",campoFallback,true);return}
  if(dictandoAhora){try{dictandoAhora.stop()}catch(e){}return}
- /* Directo al reconocimiento, sin consultar antes el permiso ni pedir
-    el micrófono: en la app instalada esa comprobación previa puede decir
-    «bloqueado» aunque el micrófono esté permitido, y nunca se llegaba a
-    escuchar. Si de verdad está bloqueado, el propio reconocimiento da el
-    error real «not-allowed» y solo entonces sale el cartel de ajustes. */
  quitarPanelVoz(estadoEl);
  mostrarEsperaPermiso(estadoEl);
+ /* En Android, sobre todo con la app instalada, arrancar el reconocimiento
+    directamente puede dar «not-allowed» aunque el micrófono esté permitido
+    y sin que salga ninguna pregunta. Pedir antes el micrófono con
+    getUserMedia hace que salga el aviso real del móvil («Permitir») la
+    primera vez, y después el reconocimiento ya arranca. Se suelta el
+    micrófono enseguida: quien escucha es el reconocimiento. */
+ let microPermitido=false;
+ if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  try{
+   const flujo=await navigator.mediaDevices.getUserMedia({audio:true});
+   microPermitido=true;
+   flujo.getTracks().forEach(p=>p.stop());
+  }catch(e){
+   quitarPanelVoz(estadoEl);
+   mostrarMicrofonoBloqueado(estadoEl,()=>dictar(estadoEl,boton,alTexto,campoFallback),
+    (e&&e.name)||"not-allowed",campoFallback,false);return}}
  dictandoAhora=rec;let textoFinal="",huboError=false;
  if(boton)boton.classList.add("escuchando");
  rec.onstart=()=>{quitarPanelVoz(estadoEl);
@@ -663,7 +858,8 @@ function dictar(estadoEl,boton,alTexto){
   if(dictandoAhora===rec)dictandoAhora=null;
   const codigo=(e&&e.error)||"desconocido";
   if(codigo==="not-allowed"||codigo==="service-not-allowed"){
-   mostrarMicrofonoBloqueado(estadoEl,()=>dictar(estadoEl,boton,alTexto),codigo);return}
+   mostrarMicrofonoBloqueado(estadoEl,()=>dictar(estadoEl,boton,alTexto,campoFallback),
+    codigo,campoFallback,microPermitido);return}
   const msgs={"no-speech":"No te he oído. Pulsa el micrófono y habla cerca del móvil.",
    "audio-capture":"No se encontró micrófono en este dispositivo.",
    "network":"El dictado necesita conexión a internet en este navegador. Revisa la conexión y reinténtalo.",
@@ -693,7 +889,7 @@ document.querySelectorAll("[data-dictar]").forEach(b=>b.onclick=()=>{
   campo.value=campo.value.trim()?(campo.value.trim()+" "+valor):valor;
   campo.dispatchEvent(new Event("input",{bubbles:true}));
   const est=estadoVozDe(b.dataset.dictar);
-  if(est)est.textContent="✅ Dictado: «"+texto+"». Revísalo antes de guardar."})});
+  if(est)est.textContent="✅ Dictado: «"+texto+"». Revísalo antes de guardar."},b.dataset.dictar)});
 $("dictarCita").onclick=()=>dictar($("vozCitaEstado"),$("dictarCita"),texto=>{
  const {fecha,hora}=detectarFechaHoraVoz(texto);
  const hechos=[];
@@ -706,7 +902,7 @@ $("dictarCita").onclick=()=>dictar($("vozCitaEstado"),$("dictarCita"),texto=>{
  $("cNotas").value=$("cNotas").value.trim()?($("cNotas").value.trim()+" "+texto):texto;
  $("vozCitaEstado").textContent="✅ Entendido: «"+texto+"»."+
   (hechos.length?" Rellenado: "+hechos.join(", ")+".":" No detecté fecha ni hora; ponlas a mano.")+
-  " Revisa todo y pulsa «Guardar cita»."});
+  " Revisa todo y pulsa «Guardar cita»."},"cCon");
 $("dictarMed").onclick=()=>dictar($("vozMedEstado"),$("dictarMed"),texto=>{
  const horarios=detectarHorariosVoz(texto);const hechos=[];
  const mNom=texto.match(/(?:tomar|tomo|tomaré|tomare|medicación|medicacion|pastilla de|comprimido de)\s+([a-záéíóúñü]+)/i);
@@ -720,7 +916,7 @@ $("dictarMed").onclick=()=>dictar($("vozMedEstado"),$("dictarMed"),texto=>{
  $("mNotas").value=$("mNotas").value.trim()?($("mNotas").value.trim()+" "+texto):texto;
  $("vozMedEstado").textContent="✅ Entendido: «"+texto+"»."+
   (hechos.length?" Rellenado: "+hechos.join(", ")+".":" No detecté horarios; escríbelos como 08:00.")+
-  " Revisa todo y pulsa «Guardar medicación»."});
+  " Revisa todo y pulsa «Guardar medicación»."},"mNombre");
 if(!reconocimientoVoz()||!window.isSecureContext){
  for(const id of["vozCitaEstado","vozMedEstado"]){const e=$(id);if(e)e.textContent=MENSAJE_SIN_VOZ}}
 
@@ -976,6 +1172,16 @@ pintarPruebas();pintarCitas();pintarMed();pintarConst();pintarAvisos();comprobar
 setInterval(comprobarAvisos,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)comprobarAvisos()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* Manual dentro de la app */
+(function(){
+const irA=id=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})};
+const sel=$("manualSeccion");
+if(sel){$("manualIr").onclick=()=>irA(sel.value);
+document.querySelectorAll("[data-manual-ir]").forEach(a=>a.onclick=e=>{e.preventDefault();irA(a.dataset.manualIr.slice(1))});
+$("manualArriba").onclick=()=>irA("indice");
+$("manualImprimir").onclick=()=>window.print();}
+})();
 </script>
 </body>
 </html>
