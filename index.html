@@ -166,7 +166,7 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 </section>
 
 <section id="tab-ajustes">
-<div class="tarjeta"><h2>Versión 19</h2>
+<div class="tarjeta"><h2>Versión 20</h2>
 <p class="muted">Si la app se ve antigua o un cambio no aparece, pulsa este botón. Borra solo las copias guardadas de la app (cachés y service worker) y recarga la última versión. <strong>No borra tu ficha, citas, medicación ni fotos.</strong></p>
 <button class="accion" id="actualizarApp">⬆️ Actualizar a la última versión</button>
 <p class="muted" id="actualizarEstado"></p></div>
@@ -187,12 +187,12 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 <p class="muted">Al probarla saldrá un aviso grande con el botón rojo <strong>«🛑 Parar alarma»</strong>; también aparecerá el botón <strong>«🛑 Parar»</strong> aquí al lado mientras suena.</p>
 </div>
 <div class="tarjeta"><h2>Sincronización en la nube (opcional)</h2>
-<p class="muted">Sin conectar, Mi Salud funciona solo en este dispositivo. Si conectas tu proyecto gratuito de Supabase, tu copia completa (datos y fotos) se guarda en tu cuenta y puedes bajarla en otro móvil. Cada usuario solo ve su copia.</p>
+<p class="muted">Sin conectar, Mi Salud funciona solo en este dispositivo. La conexión ya viene preparada: solo escribe tu <strong>correo</strong> y una <strong>contraseña de Mi Salud</strong>, pulsa <strong>«Crear cuenta»</strong> la primera vez (o <strong>«Iniciar sesión»</strong> si ya la tienes) y después <strong>«⬆️ Subir copia ahora»</strong>. Tu copia completa (datos y fotos) se guarda en tu cuenta y cada usuario solo ve su copia.</p>
 <div id="syncEstado" class="muted"></div>
 <div class="ok-grande" id="syncAutoAviso">☁️ <strong>Copia nueva al abrir:</strong> si has iniciado sesión y en la nube hay una copia más nueva —por ejemplo, con una cita médica añadida desde tu correo—, Mi Salud la baja sola al abrir la app. <strong>Si en este móvil tienes cambios más nuevos sin subir, no los borra:</strong> te avisa aquí en Ajustes para que elijas subir o bajar a mano.</div>
 <button class="accion" id="sBajarAuto">⬇️ Comprobar y bajar copia nueva ahora</button>
-<label>URL del proyecto Supabase</label><input id="sUrl" placeholder="https://xxxx.supabase.co" autocomplete="off">
-<label>Clave pública anon</label><input id="sAnon" placeholder="eyJ…" autocomplete="off">
+<label>URL del proyecto Supabase (ya puesta, no tocar)</label><input id="sUrl" value="https://giugdeokjixwboodmtxn.supabase.co" autocomplete="off">
+<label>Clave pública (ya puesta, no tocar)</label><input id="sAnon" value="sb_publishable_pLxkWf3J32cdvjJJIjKKXg_8bNCsiZV" autocomplete="off">
 <label>Correo</label><input id="sEmail" type="email" autocomplete="username">
 <label>Contraseña de Mi Salud</label><input id="sPass" type="password" autocomplete="current-password">
 <div class="fila">
@@ -206,7 +206,7 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 <button class="secundario" id="sBajar">⬇️ Bajar copia de la nube</button>
 </div>
 <p class="muted" id="sMensaje"></p>
-<p class="muted">Primera vez: crea el proyecto en Supabase, ejecuta <code>supabase/schema.sql</code> en su editor SQL y pega aquí la URL y la clave pública anon (Project Settings &gt; API). Son datos de salud: usa una contraseña única y activa la verificación en dos pasos en Supabase y en tu correo.</p>
+<p class="muted">La URL y la clave pública ya vienen puestas de fábrica: no tienes que buscar ni pegar nada. Solo correo y contraseña. Son datos de salud: usa una contraseña única, que no uses en otros sitios, y activa la verificación en dos pasos en tu correo.</p>
 </div>
 </section>
 <section id="tab-manual">
@@ -243,7 +243,7 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 <button class="accion" id="manualImprimir" type="button">🖨️ Imprimir / Guardar PDF</button>
 <div id="manualContenido">
 <h2>📖 Manual de utilización de Mi Salud</h2>
-<p><strong>Versión 19.</strong> Este manual explica Mi Salud tal cual está ahora. Puedes leerlo sin salir de la app, en la pestaña <strong>«📖 Manual»</strong> de la barra superior, e imprimirlo o guardarlo en PDF con el botón <strong>«🖨️ Imprimir / Guardar PDF»</strong> de esa misma pestaña.</p>
+<p><strong>Versión 20.</strong> Este manual explica Mi Salud tal cual está ahora. Puedes leerlo sin salir de la app, en la pestaña <strong>«📖 Manual»</strong> de la barra superior, e imprimirlo o guardarlo en PDF con el botón <strong>«🖨️ Imprimir / Guardar PDF»</strong> de esa misma pestaña.</p>
 <div class="manual-aviso"><p>⚠️ <strong>Importante:</strong> Mi Salud es solo un registro personal. No sustituye el consejo, el diagnóstico ni el tratamiento de un profesional sanitario. Ante una urgencia, llama al <strong>112</strong>. No cambies tu medicación por lo que diga esta app: sigue siempre lo que te haya indicado tu médico.</p></div>
 <h2 id="indice">Índice</h2>
 <ol><li><a href="#1-que-es-mi-salud-y-donde-se-guardan-los-datos" data-manual-ir="#1-que-es-mi-salud-y-donde-se-guardan-los-datos">Qué es Mi Salud y dónde se guardan los datos</a></li><li><a href="#2-abrir-e-instalar-la-app" data-manual-ir="#2-abrir-e-instalar-la-app">Abrir e instalar la app</a></li><li><a href="#3-las-pestanas-una-a-una" data-manual-ir="#3-las-pestanas-una-a-una">Las pestañas, una a una</a></li><li><a href="#4-ficha-del-paciente" data-manual-ir="#4-ficha-del-paciente">Ficha del paciente</a></li><li><a href="#5-copia-de-seguridad-exportar-e-importar" data-manual-ir="#5-copia-de-seguridad-exportar-e-importar">Copia de seguridad: exportar e importar</a></li><li><a href="#6-pruebas-y-radiografias" data-manual-ir="#6-pruebas-y-radiografias">Pruebas y radiografías</a></li><li><a href="#7-citas" data-manual-ir="#7-citas">Citas</a></li><li><a href="#8-medicacion" data-manual-ir="#8-medicacion">Medicación</a></li><li><a href="#9-constantes-tension-pulsaciones-y-temperatura" data-manual-ir="#9-constantes-tension-pulsaciones-y-temperatura">Constantes: tensión, pulsaciones y temperatura</a></li><li><a href="#10-avisos-y-alarmas" data-manual-ir="#10-avisos-y-alarmas">Avisos y alarmas</a></li><li><a href="#11-alarmas-en-el-calendario-el-archivo-ics" data-manual-ir="#11-alarmas-en-el-calendario-el-archivo-ics">Alarmas en el calendario: el archivo .ics</a></li><li><a href="#12-boton-anadir-a-google-calendar" data-manual-ir="#12-boton-anadir-a-google-calendar">Botón «Añadir a Google Calendar»</a></li><li><a href="#13-dictar-por-voz" data-manual-ir="#13-dictar-por-voz">Dictar por voz</a></li><li><a href="#14-ajustes-y-actualizar-la-app" data-manual-ir="#14-ajustes-y-actualizar-la-app">Ajustes y actualizar la app</a></li><li><a href="#15-sincronizacion-en-la-nube-con-supabase-opcional" data-manual-ir="#15-sincronizacion-en-la-nube-con-supabase-opcional">Sincronización en la nube con Supabase (opcional)</a></li><li><a href="#16-privacidad-y-seguridad" data-manual-ir="#16-privacidad-y-seguridad">Privacidad y seguridad</a></li><li><a href="#17-ejemplos-completos-paso-a-paso" data-manual-ir="#17-ejemplos-completos-paso-a-paso">Ejemplos completos paso a paso</a></li><li><a href="#18-problemas-frecuentes" data-manual-ir="#18-problemas-frecuentes">Problemas frecuentes</a></li><li><a href="#19-limitaciones-actuales" data-manual-ir="#19-limitaciones-actuales">Limitaciones actuales</a></li><li><a href="#20-indice-de-botones" data-manual-ir="#20-indice-de-botones">Índice de botones</a></li></ol>
@@ -335,9 +335,9 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 <h2 id="15-sincronizacion-en-la-nube-con-supabase-opcional">15. Sincronización en la nube con Supabase (opcional)</h2>
 <p>Sin conectar nada, Mi Salud funciona solo en tu dispositivo, y eso está bien. La sincronización es <strong>opcional</strong> y sirve para guardar tu copia completa (datos y fotos) en <strong>tu propia cuenta gratuita de Supabase</strong> y bajarla en otro móvil. Cada usuario solo puede ver su copia.</p>
 <p>En <strong>Ajustes → Sincronización en la nube (opcional)</strong>:</p>
-<ol><li>Pega la <strong>URL del proyecto Supabase</strong> y la <strong>clave pública anon</strong> de tu proyecto.</li><li>Escribe tu <strong>correo</strong> y una <strong>contraseña de Mi Salud</strong> (única, que no uses en otros sitios).</li><li>La primera vez pulsa <strong>«Crear cuenta»</strong>; si te pide confirmar el correo, revísalo y luego pulsa <strong>«Iniciar sesión»</strong>. En visitas siguientes, <strong>«Iniciar sesión»</strong> directamente.</li><li>Con la sesión iniciada verás <strong>«✅ Conectado como tu correo»</strong> y la fecha de la última sincronización.</li><li><strong>«⬆️ Subir copia ahora»</strong> guarda tu copia completa en la nube y te dice cuántas fotos incluye.</li><li><strong>«⬇️ Bajar copia de la nube»</strong> trae la copia guardada. Antes de hacerlo te avisa de que <strong>reemplazará todos los datos de este dispositivo</strong> y te pide confirmación.</li><li>Casilla <strong>«Sincronización automática tras cambios»</strong>: si está marcada, cada cambio que hagas se sube solo a los pocos segundos.</li><li><strong>Copia nueva al abrir:</strong> con la sesión iniciada, al abrir Mi Salud se comprueba la nube. Si hay una copia más nueva —por ejemplo, con una cita médica añadida desde tu correo— se baja sola y la app se recarga mostrándola. <strong>Si en este móvil tienes cambios sin subir, no se baja nada</strong> y verás un aviso grande en Ajustes para elegir subir o bajar a mano. También puedes comprobarlo cuando quieras con el botón grande <strong>«⬇️ Comprobar y bajar copia nueva ahora»</strong> de Ajustes.</li><li><strong>«Desconectar»</strong> cierra la sincronización en este dispositivo; tus datos locales se quedan donde están.</li></ol>
+<ol><li>La <strong>URL</strong> y la <strong>clave pública</strong> ya vienen puestas: no toques esos dos campos.</li><li>Escribe tu <strong>correo</strong> y una <strong>contraseña de Mi Salud</strong> (única, que no uses en otros sitios).</li><li>La primera vez pulsa <strong>«Crear cuenta»</strong>; si te pide confirmar el correo, revísalo y luego pulsa <strong>«Iniciar sesión»</strong>. En visitas siguientes, <strong>«Iniciar sesión»</strong> directamente.</li><li>Con la sesión iniciada verás <strong>«✅ Conectado como tu correo»</strong> y la fecha de la última sincronización.</li><li><strong>«⬆️ Subir copia ahora»</strong> guarda tu copia completa en la nube y te dice cuántas fotos incluye.</li><li><strong>«⬇️ Bajar copia de la nube»</strong> trae la copia guardada. Antes de hacerlo te avisa de que <strong>reemplazará todos los datos de este dispositivo</strong> y te pide confirmación.</li><li>Casilla <strong>«Sincronización automática tras cambios»</strong>: si está marcada, cada cambio que hagas se sube solo a los pocos segundos.</li><li><strong>Copia nueva al abrir:</strong> con la sesión iniciada, al abrir Mi Salud se comprueba la nube. Si hay una copia más nueva —por ejemplo, con una cita médica añadida desde tu correo— se baja sola y la app se recarga mostrándola. <strong>Si en este móvil tienes cambios sin subir, no se baja nada</strong> y verás un aviso grande en Ajustes para elegir subir o bajar a mano. También puedes comprobarlo cuando quieras con el botón grande <strong>«⬇️ Comprobar y bajar copia nueva ahora»</strong> de Ajustes.</li><li><strong>«Desconectar»</strong> cierra la sincronización en este dispositivo; tus datos locales se quedan donde están.</li></ol>
 <div class="manual-aviso"><p>⚠️ Si usas la sincronización en dos móviles a la vez sin conexión, al subir ganará la <strong>última copia subida</strong>. Y si bajas una copia antigua, reemplazarás lo que tengas en ese móvil: ante la duda, exporta antes una copia local (apartado 5).</p></div>
-<p>La primera vez hay que crear el proyecto en Supabase y ejecutar su tabla de copias; si alguien te preparó Mi Salud, pídele que te deje la URL y la clave ya puestas. Son datos de salud: usa contraseña única y activa la verificación en dos pasos en Supabase y en tu correo.</p>
+<p>No tienes que crear ningún proyecto ni pegar claves: ya viene todo preparado. Son datos de salud: usa contraseña única y activa la verificación en dos pasos en tu correo.</p>
 <h2 id="16-privacidad-y-seguridad">16. Privacidad y seguridad</h2>
 <ul><li><strong>Sin conectar:</strong> tus datos no salen del dispositivo. Quien coja tu móvil desbloqueado podría verlos, así que protege el móvil con PIN, huella o patrón.</li><li><strong>Copia exportada:</strong> el archivo contiene tus datos de salud y fotos. Guárdalo en un sitio seguro y no lo compartas por canales que no controles.</li><li><strong>Google Calendar:</strong> al pulsar su botón, los datos de esa cita o toma pasan a tu cuenta de Google.</li><li><strong>Supabase:</strong> tu copia queda en tu cuenta; cada usuario solo accede a la suya. Usa contraseña única y verificación en dos pasos.</li><li><strong>Fotos:</strong> se reducen a 1200 píxeles antes de guardarse, pero siguen siendo fotos de tus pruebas: trátalas como datos sensibles.</li><li>Mi Salud no vende ni comparte tus datos; no hay publicidad ni cuentas obligatorias.</li></ul>
 <h2 id="17-ejemplos-completos-paso-a-paso">17. Ejemplos completos paso a paso</h2>
@@ -372,7 +372,7 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 </div>
 </section>
 </main>
-<footer class="pie">Mi Salud · Versión 19</footer>
+<footer class="pie">Mi Salud · Versión 20</footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -561,13 +561,15 @@ catch(err){alert("❌ Ese archivo no es una copia válida de Mi Salud.")}})};
 
 
 /* Sincronización opcional con Supabase (API REST, sin dependencias) */
+const SYNC_URL_DEFECTO="https://giugdeokjixwboodmtxn.supabase.co";
+const SYNC_CLAVE_DEFECTO="sb_publishable_pLxkWf3J32cdvjJJIjKKXg_8bNCsiZV";
 let syncCfg=null;try{syncCfg=JSON.parse(localStorage.getItem("mi-salud-sync")||"null")}catch(e){}
 let autoSyncTimer=null,subiendo=false;
 const guardarSyncCfg=()=>{if(syncCfg)localStorage.setItem("mi-salud-sync",JSON.stringify(syncCfg));else localStorage.removeItem("mi-salud-sync");pintarSync()};
 function pintarSync(){
  const conectado=!!(syncCfg&&syncCfg.accessToken);
  $("sSalir").style.display=conectado?"":"none";
- if(syncCfg){$("sUrl").value=syncCfg.url||"";$("sAnon").value=syncCfg.anonKey||"";$("sEmail").value=syncCfg.email||"";$("sAuto").checked=syncCfg.automatica!==false}
+ if(syncCfg){$("sUrl").value=syncCfg.url||SYNC_URL_DEFECTO;$("sAnon").value=syncCfg.anonKey||SYNC_CLAVE_DEFECTO;$("sEmail").value=syncCfg.email||"";$("sAuto").checked=syncCfg.automatica!==false}else{$("sUrl").value=SYNC_URL_DEFECTO;$("sAnon").value=SYNC_CLAVE_DEFECTO}
  $("syncEstado").innerHTML=conectado?`✅ Conectado como <strong>${esc(syncCfg.email)}</strong>${syncCfg.ultimaSync?`<br>Última sincronización: ${new Date(syncCfg.ultimaSync).toLocaleString("es-ES")}`:""}`:"🔒 Sin conectar: tus datos están solo en este dispositivo.";
 }
 async function peticionSync(cfg,ruta,init={}){
@@ -606,8 +608,8 @@ function programarAutoSync(){
  clearTimeout(autoSyncTimer);autoSyncTimer=setTimeout(()=>subirSync(true),2500);
 }
 function leerFormularioSync(){
- const url=$("sUrl").value.trim(),anonKey=$("sAnon").value.trim(),email=$("sEmail").value.trim(),password=$("sPass").value;
- if(!url||!anonKey||!email||!password)throw new Error("Rellena URL, clave anon, correo y contraseña.");
+ const url=$("sUrl").value.trim()||SYNC_URL_DEFECTO,anonKey=$("sAnon").value.trim()||SYNC_CLAVE_DEFECTO,email=$("sEmail").value.trim(),password=$("sPass").value;
+ if(!email||!password)throw new Error("Escribe tu correo y tu contraseña de Mi Salud.");
  return {url,anonKey,email,password};
 }
 $("sCrear").onclick=async()=>{try{const f=leerFormularioSync();
