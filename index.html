@@ -166,7 +166,7 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 </section>
 
 <section id="tab-ajustes">
-<div class="tarjeta"><h2>Versión 18</h2>
+<div class="tarjeta"><h2>Versión 19</h2>
 <p class="muted">Si la app se ve antigua o un cambio no aparece, pulsa este botón. Borra solo las copias guardadas de la app (cachés y service worker) y recarga la última versión. <strong>No borra tu ficha, citas, medicación ni fotos.</strong></p>
 <button class="accion" id="actualizarApp">⬆️ Actualizar a la última versión</button>
 <p class="muted" id="actualizarEstado"></p></div>
@@ -189,6 +189,8 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 <div class="tarjeta"><h2>Sincronización en la nube (opcional)</h2>
 <p class="muted">Sin conectar, Mi Salud funciona solo en este dispositivo. Si conectas tu proyecto gratuito de Supabase, tu copia completa (datos y fotos) se guarda en tu cuenta y puedes bajarla en otro móvil. Cada usuario solo ve su copia.</p>
 <div id="syncEstado" class="muted"></div>
+<div class="ok-grande" id="syncAutoAviso">☁️ <strong>Copia nueva al abrir:</strong> si has iniciado sesión y en la nube hay una copia más nueva —por ejemplo, con una cita médica añadida desde tu correo—, Mi Salud la baja sola al abrir la app. <strong>Si en este móvil tienes cambios más nuevos sin subir, no los borra:</strong> te avisa aquí en Ajustes para que elijas subir o bajar a mano.</div>
+<button class="accion" id="sBajarAuto">⬇️ Comprobar y bajar copia nueva ahora</button>
 <label>URL del proyecto Supabase</label><input id="sUrl" placeholder="https://xxxx.supabase.co" autocomplete="off">
 <label>Clave pública anon</label><input id="sAnon" placeholder="eyJ…" autocomplete="off">
 <label>Correo</label><input id="sEmail" type="email" autocomplete="username">
@@ -241,7 +243,7 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 <button class="accion" id="manualImprimir" type="button">🖨️ Imprimir / Guardar PDF</button>
 <div id="manualContenido">
 <h2>📖 Manual de utilización de Mi Salud</h2>
-<p><strong>Versión 18.</strong> Este manual explica Mi Salud tal cual está ahora. Puedes leerlo sin salir de la app, en la pestaña <strong>«📖 Manual»</strong> de la barra superior, e imprimirlo o guardarlo en PDF con el botón <strong>«🖨️ Imprimir / Guardar PDF»</strong> de esa misma pestaña.</p>
+<p><strong>Versión 19.</strong> Este manual explica Mi Salud tal cual está ahora. Puedes leerlo sin salir de la app, en la pestaña <strong>«📖 Manual»</strong> de la barra superior, e imprimirlo o guardarlo en PDF con el botón <strong>«🖨️ Imprimir / Guardar PDF»</strong> de esa misma pestaña.</p>
 <div class="manual-aviso"><p>⚠️ <strong>Importante:</strong> Mi Salud es solo un registro personal. No sustituye el consejo, el diagnóstico ni el tratamiento de un profesional sanitario. Ante una urgencia, llama al <strong>112</strong>. No cambies tu medicación por lo que diga esta app: sigue siempre lo que te haya indicado tu médico.</p></div>
 <h2 id="indice">Índice</h2>
 <ol><li><a href="#1-que-es-mi-salud-y-donde-se-guardan-los-datos" data-manual-ir="#1-que-es-mi-salud-y-donde-se-guardan-los-datos">Qué es Mi Salud y dónde se guardan los datos</a></li><li><a href="#2-abrir-e-instalar-la-app" data-manual-ir="#2-abrir-e-instalar-la-app">Abrir e instalar la app</a></li><li><a href="#3-las-pestanas-una-a-una" data-manual-ir="#3-las-pestanas-una-a-una">Las pestañas, una a una</a></li><li><a href="#4-ficha-del-paciente" data-manual-ir="#4-ficha-del-paciente">Ficha del paciente</a></li><li><a href="#5-copia-de-seguridad-exportar-e-importar" data-manual-ir="#5-copia-de-seguridad-exportar-e-importar">Copia de seguridad: exportar e importar</a></li><li><a href="#6-pruebas-y-radiografias" data-manual-ir="#6-pruebas-y-radiografias">Pruebas y radiografías</a></li><li><a href="#7-citas" data-manual-ir="#7-citas">Citas</a></li><li><a href="#8-medicacion" data-manual-ir="#8-medicacion">Medicación</a></li><li><a href="#9-constantes-tension-pulsaciones-y-temperatura" data-manual-ir="#9-constantes-tension-pulsaciones-y-temperatura">Constantes: tensión, pulsaciones y temperatura</a></li><li><a href="#10-avisos-y-alarmas" data-manual-ir="#10-avisos-y-alarmas">Avisos y alarmas</a></li><li><a href="#11-alarmas-en-el-calendario-el-archivo-ics" data-manual-ir="#11-alarmas-en-el-calendario-el-archivo-ics">Alarmas en el calendario: el archivo .ics</a></li><li><a href="#12-boton-anadir-a-google-calendar" data-manual-ir="#12-boton-anadir-a-google-calendar">Botón «Añadir a Google Calendar»</a></li><li><a href="#13-dictar-por-voz" data-manual-ir="#13-dictar-por-voz">Dictar por voz</a></li><li><a href="#14-ajustes-y-actualizar-la-app" data-manual-ir="#14-ajustes-y-actualizar-la-app">Ajustes y actualizar la app</a></li><li><a href="#15-sincronizacion-en-la-nube-con-supabase-opcional" data-manual-ir="#15-sincronizacion-en-la-nube-con-supabase-opcional">Sincronización en la nube con Supabase (opcional)</a></li><li><a href="#16-privacidad-y-seguridad" data-manual-ir="#16-privacidad-y-seguridad">Privacidad y seguridad</a></li><li><a href="#17-ejemplos-completos-paso-a-paso" data-manual-ir="#17-ejemplos-completos-paso-a-paso">Ejemplos completos paso a paso</a></li><li><a href="#18-problemas-frecuentes" data-manual-ir="#18-problemas-frecuentes">Problemas frecuentes</a></li><li><a href="#19-limitaciones-actuales" data-manual-ir="#19-limitaciones-actuales">Limitaciones actuales</a></li><li><a href="#20-indice-de-botones" data-manual-ir="#20-indice-de-botones">Índice de botones</a></li></ol>
@@ -333,7 +335,7 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 <h2 id="15-sincronizacion-en-la-nube-con-supabase-opcional">15. Sincronización en la nube con Supabase (opcional)</h2>
 <p>Sin conectar nada, Mi Salud funciona solo en tu dispositivo, y eso está bien. La sincronización es <strong>opcional</strong> y sirve para guardar tu copia completa (datos y fotos) en <strong>tu propia cuenta gratuita de Supabase</strong> y bajarla en otro móvil. Cada usuario solo puede ver su copia.</p>
 <p>En <strong>Ajustes → Sincronización en la nube (opcional)</strong>:</p>
-<ol><li>Pega la <strong>URL del proyecto Supabase</strong> y la <strong>clave pública anon</strong> de tu proyecto.</li><li>Escribe tu <strong>correo</strong> y una <strong>contraseña de Mi Salud</strong> (única, que no uses en otros sitios).</li><li>La primera vez pulsa <strong>«Crear cuenta»</strong>; si te pide confirmar el correo, revísalo y luego pulsa <strong>«Iniciar sesión»</strong>. En visitas siguientes, <strong>«Iniciar sesión»</strong> directamente.</li><li>Con la sesión iniciada verás <strong>«✅ Conectado como tu correo»</strong> y la fecha de la última sincronización.</li><li><strong>«⬆️ Subir copia ahora»</strong> guarda tu copia completa en la nube y te dice cuántas fotos incluye.</li><li><strong>«⬇️ Bajar copia de la nube»</strong> trae la copia guardada. Antes de hacerlo te avisa de que <strong>reemplazará todos los datos de este dispositivo</strong> y te pide confirmación.</li><li>Casilla <strong>«Sincronización automática tras cambios»</strong>: si está marcada, cada cambio que hagas se sube solo a los pocos segundos.</li><li><strong>«Desconectar»</strong> cierra la sincronización en este dispositivo; tus datos locales se quedan donde están.</li></ol>
+<ol><li>Pega la <strong>URL del proyecto Supabase</strong> y la <strong>clave pública anon</strong> de tu proyecto.</li><li>Escribe tu <strong>correo</strong> y una <strong>contraseña de Mi Salud</strong> (única, que no uses en otros sitios).</li><li>La primera vez pulsa <strong>«Crear cuenta»</strong>; si te pide confirmar el correo, revísalo y luego pulsa <strong>«Iniciar sesión»</strong>. En visitas siguientes, <strong>«Iniciar sesión»</strong> directamente.</li><li>Con la sesión iniciada verás <strong>«✅ Conectado como tu correo»</strong> y la fecha de la última sincronización.</li><li><strong>«⬆️ Subir copia ahora»</strong> guarda tu copia completa en la nube y te dice cuántas fotos incluye.</li><li><strong>«⬇️ Bajar copia de la nube»</strong> trae la copia guardada. Antes de hacerlo te avisa de que <strong>reemplazará todos los datos de este dispositivo</strong> y te pide confirmación.</li><li>Casilla <strong>«Sincronización automática tras cambios»</strong>: si está marcada, cada cambio que hagas se sube solo a los pocos segundos.</li><li><strong>Copia nueva al abrir:</strong> con la sesión iniciada, al abrir Mi Salud se comprueba la nube. Si hay una copia más nueva —por ejemplo, con una cita médica añadida desde tu correo— se baja sola y la app se recarga mostrándola. <strong>Si en este móvil tienes cambios sin subir, no se baja nada</strong> y verás un aviso grande en Ajustes para elegir subir o bajar a mano. También puedes comprobarlo cuando quieras con el botón grande <strong>«⬇️ Comprobar y bajar copia nueva ahora»</strong> de Ajustes.</li><li><strong>«Desconectar»</strong> cierra la sincronización en este dispositivo; tus datos locales se quedan donde están.</li></ol>
 <div class="manual-aviso"><p>⚠️ Si usas la sincronización en dos móviles a la vez sin conexión, al subir ganará la <strong>última copia subida</strong>. Y si bajas una copia antigua, reemplazarás lo que tengas en ese móvil: ante la duda, exporta antes una copia local (apartado 5).</p></div>
 <p>La primera vez hay que crear el proyecto en Supabase y ejecutar su tabla de copias; si alguien te preparó Mi Salud, pídele que te deje la URL y la clave ya puestas. Son datos de salud: usa contraseña única y activa la verificación en dos pasos en Supabase y en tu correo.</p>
 <h2 id="16-privacidad-y-seguridad">16. Privacidad y seguridad</h2>
@@ -360,17 +362,17 @@ a.boton-cal{display:inline-block;background:#1a73e8;color:#fff;border-radius:10p
 <p><strong>La foto de una prueba no se ve.</strong> Edita la prueba y vuelve a elegir la foto; al guardar sin foto nueva se conserva la anterior, pero si la foto se borró al borrar la prueba, hay que volver a añadirla.</p>
 <h2 id="19-limitaciones-actuales">19. Limitaciones actuales</h2>
 <p>Para que sepas exactamente qué hace y qué no hace Mi Salud hoy:</p>
-<ul><li><strong>No interpreta tu salud:</strong> no diagnostica, no valora constantes ni recomienda tratamientos. Es un registro personal.</li><li><strong>Alarmas con la app cerrada:</strong> dependen de importar el .ics en el calendario. Sin eso, el aviso puede esperar a que abras la app.</li><li><strong>Google Calendar no es automático del todo:</strong> hay que pulsar Guardar en Google, y sus recordatorios serán los predeterminados de tu cuenta, no los exactos de Mi Salud. La conexión automática con tu cuenta de Google aún no está disponible.</li><li><strong>Dictado:</strong> depende del navegador (Chrome en Android) y del permiso de micrófono del sitio; puede entender mal nombres o fechas, por eso siempre revisas antes de guardar.</li><li><strong>Sincronización:</strong> es opcional y manual de conectar; si dos dispositivos suben copias, gana la última. Sin sincronización ni copia exportada, los datos solo están en ese dispositivo.</li><li><strong>Constantes:</strong> solo tensión, pulsaciones y temperatura. No hay peso ni glucosa por ahora.</li><li><strong>Una sola persona por instalación:</strong> la ficha es de un paciente. Para otra persona, usa Mi Salud en su propio móvil o navegador.</li></ul>
+<ul><li><strong>No interpreta tu salud:</strong> no diagnostica, no valora constantes ni recomienda tratamientos. Es un registro personal.</li><li><strong>Alarmas con la app cerrada:</strong> dependen de importar el .ics en el calendario. Sin eso, el aviso puede esperar a que abras la app.</li><li><strong>Google Calendar no es automático del todo:</strong> hay que pulsar Guardar en Google, y sus recordatorios serán los predeterminados de tu cuenta, no los exactos de Mi Salud. La conexión automática con tu cuenta de Google aún no está disponible.</li><li><strong>Dictado:</strong> depende del navegador (Chrome en Android) y del permiso de micrófono del sitio; puede entender mal nombres o fechas, por eso siempre revisas antes de guardar.</li><li><strong>Sincronización:</strong> es opcional y manual de conectar; la bajada automática al abrir solo actúa si no hay cambios locales sin subir; si los hay, avisa en Ajustes y no toca nada. Sin sincronización ni copia exportada, los datos solo están en ese dispositivo.</li><li><strong>Constantes:</strong> solo tensión, pulsaciones y temperatura. No hay peso ni glucosa por ahora.</li><li><strong>Una sola persona por instalación:</strong> la ficha es de un paciente. Para otra persona, usa Mi Salud en su propio móvil o navegador.</li></ul>
 <h2 id="20-indice-de-botones">20. Índice de botones</h2>
-<div class="manual-tabla"><table><thead><tr><th>Botón</th><th>Dónde está</th><th>Qué hace</th></tr></thead><tbody><tr><td><strong>Guardar ficha</strong></td><td>Ficha</td><td>Guarda tus datos de paciente</td></tr><tr><td><strong>⬇️ Exportar copia</strong></td><td>Ficha</td><td>Descarga la copia completa con fotos</td></tr><tr><td><strong>⬆️ Importar copia</strong></td><td>Ficha</td><td>Restaura una copia, reemplazando los datos</td></tr><tr><td><strong>Guardar prueba</strong></td><td>Pruebas</td><td>Guarda la prueba o radiografía</td></tr><tr><td><strong>🎤 Dictar cita por voz</strong></td><td>Citas</td><td>Rellena la cita hablando</td></tr><tr><td><strong>Guardar cita</strong></td><td>Citas</td><td>Guarda la cita y muestra el cartel de avisos</td></tr><tr><td><strong>🎤 Dictar medicación por voz</strong></td><td>Medicación</td><td>Rellena la medicación hablando</td></tr><tr><td><strong>Guardar medicación</strong></td><td>Medicación</td><td>Guarda el medicamento y sus horarios</td></tr><tr><td><strong>Guardar registro</strong></td><td>Constantes</td><td>Guarda tensión, pulsaciones o temperatura</td></tr><tr><td><strong>✏️ Editar</strong></td><td>Cada tarjeta</td><td>Rellena el formulario para corregir</td></tr><tr><td><strong>🗑️ Borrar</strong></td><td>Cada tarjeta</td><td>Borra el registro, pidiendo confirmación</td></tr><tr><td><strong>Cancelar edición</strong></td><td>Formularios</td><td>Deja de editar sin guardar cambios</td></tr><tr><td><strong>📅 Añadir a Google Calendar</strong></td><td>Citas y medicación</td><td>Abre Google Calendar con los datos rellenos</td></tr><tr><td><strong>🔔 Probar alarma ahora</strong></td><td>🔔 Avisos y Ajustes</td><td>Lanza la alarma de prueba</td></tr><tr><td><strong>🛑 Parar</strong> / <strong>🛑 Parar alarma — Ya lo he visto</strong></td><td>Al sonar</td><td>Detiene la alarma y la marca como vista</td></tr><tr><td><strong>🔔 Activar notificaciones</strong></td><td>🔔 Avisos y Ajustes</td><td>Pide el permiso de notificaciones</td></tr><tr><td><strong>📅 Descargar alarmas para el calendario (.ics)</strong></td><td>🔔 Avisos</td><td>Descarga las alarmas exactas para importar</td></tr><tr><td><strong>⬆️ Actualizar a la última versión</strong></td><td>Ajustes</td><td>Recarga la app nueva sin borrar datos</td></tr><tr><td><strong>Crear cuenta</strong> / <strong>Iniciar sesión</strong></td><td>Ajustes</td><td>Conecta la sincronización con Supabase</td></tr><tr><td><strong>⬆️ Subir copia ahora</strong></td><td>Ajustes</td><td>Sube tu copia completa a la nube</td></tr><tr><td><strong>⬇️ Bajar copia de la nube</strong></td><td>Ajustes</td><td>Baja la copia, reemplazando los datos locales</td></tr><tr><td><strong>Desconectar</strong></td><td>Ajustes</td><td>Cierra la sincronización en este dispositivo</td></tr><tr><td><strong>📖 Manual</strong></td><td>Barra superior</td><td>Abre este manual sin salir de la app</td></tr><tr><td><strong>🖨️ Imprimir / Guardar PDF</strong></td><td>📖 Manual</td><td>Imprime el manual o lo guarda en PDF</td></tr></tbody></table></div>
+<div class="manual-tabla"><table><thead><tr><th>Botón</th><th>Dónde está</th><th>Qué hace</th></tr></thead><tbody><tr><td><strong>Guardar ficha</strong></td><td>Ficha</td><td>Guarda tus datos de paciente</td></tr><tr><td><strong>⬇️ Exportar copia</strong></td><td>Ficha</td><td>Descarga la copia completa con fotos</td></tr><tr><td><strong>⬆️ Importar copia</strong></td><td>Ficha</td><td>Restaura una copia, reemplazando los datos</td></tr><tr><td><strong>Guardar prueba</strong></td><td>Pruebas</td><td>Guarda la prueba o radiografía</td></tr><tr><td><strong>🎤 Dictar cita por voz</strong></td><td>Citas</td><td>Rellena la cita hablando</td></tr><tr><td><strong>Guardar cita</strong></td><td>Citas</td><td>Guarda la cita y muestra el cartel de avisos</td></tr><tr><td><strong>🎤 Dictar medicación por voz</strong></td><td>Medicación</td><td>Rellena la medicación hablando</td></tr><tr><td><strong>Guardar medicación</strong></td><td>Medicación</td><td>Guarda el medicamento y sus horarios</td></tr><tr><td><strong>Guardar registro</strong></td><td>Constantes</td><td>Guarda tensión, pulsaciones o temperatura</td></tr><tr><td><strong>✏️ Editar</strong></td><td>Cada tarjeta</td><td>Rellena el formulario para corregir</td></tr><tr><td><strong>🗑️ Borrar</strong></td><td>Cada tarjeta</td><td>Borra el registro, pidiendo confirmación</td></tr><tr><td><strong>Cancelar edición</strong></td><td>Formularios</td><td>Deja de editar sin guardar cambios</td></tr><tr><td><strong>📅 Añadir a Google Calendar</strong></td><td>Citas y medicación</td><td>Abre Google Calendar con los datos rellenos</td></tr><tr><td><strong>🔔 Probar alarma ahora</strong></td><td>🔔 Avisos y Ajustes</td><td>Lanza la alarma de prueba</td></tr><tr><td><strong>🛑 Parar</strong> / <strong>🛑 Parar alarma — Ya lo he visto</strong></td><td>Al sonar</td><td>Detiene la alarma y la marca como vista</td></tr><tr><td><strong>🔔 Activar notificaciones</strong></td><td>🔔 Avisos y Ajustes</td><td>Pide el permiso de notificaciones</td></tr><tr><td><strong>📅 Descargar alarmas para el calendario (.ics)</strong></td><td>🔔 Avisos</td><td>Descarga las alarmas exactas para importar</td></tr><tr><td><strong>⬆️ Actualizar a la última versión</strong></td><td>Ajustes</td><td>Recarga la app nueva sin borrar datos</td></tr><tr><td><strong>Crear cuenta</strong> / <strong>Iniciar sesión</strong></td><td>Ajustes</td><td>Conecta la sincronización con Supabase</td></tr><tr><td><strong>⬆️ Subir copia ahora</strong></td><td>Ajustes</td><td>Sube tu copia completa a la nube</td></tr><tr><td><strong>⬇️ Comprobar y bajar copia nueva ahora</strong></td><td>Ajustes</td><td>Baja la copia de la nube solo si es más nueva y no hay cambios locales sin subir</td></tr><tr><td><strong>⬇️ Bajar copia de la nube</strong></td><td>Ajustes</td><td>Baja la copia, reemplazando los datos locales</td></tr><tr><td><strong>Desconectar</strong></td><td>Ajustes</td><td>Cierra la sincronización en este dispositivo</td></tr><tr><td><strong>📖 Manual</strong></td><td>Barra superior</td><td>Abre este manual sin salir de la app</td></tr><tr><td><strong>🖨️ Imprimir / Guardar PDF</strong></td><td>📖 Manual</td><td>Imprime el manual o lo guarda en PDF</td></tr></tbody></table></div>
 <hr>
-<p>*Mi Salud · Manual de la versión 18. Si algo de este manual no coincide con lo que ves en tu móvil, actualiza la app en Ajustes y vuelve a mirarlo.*</p>
+<p>*Mi Salud · Manual de la versión 19. Si algo de este manual no coincide con lo que ves en tu móvil, actualiza la app en Ajustes y vuelve a mirarlo.*</p>
 </div>
 <button class="secundario" id="manualArriba" type="button" style="width:100%;margin-top:16px">↑ Volver al índice</button>
 </div>
 </section>
 </main>
-<footer class="pie">Mi Salud · Versión 18</footer>
+<footer class="pie">Mi Salud · Versión 19</footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -381,7 +383,7 @@ const ahora=()=>new Date().toTimeString().slice(0,5);
 const fmtFecha=f=>f?new Date(f+"T00:00").toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short",year:"numeric"}):"";
 
 let datos=JSON.parse(localStorage.getItem("mi-salud")||"null")||{ficha:{},pruebas:[],citas:[],medicacion:[],constantes:[]};
-const guardar=()=>{localStorage.setItem("mi-salud",JSON.stringify(datos));programarAutoSync()};
+const guardar=()=>{localStorage.setItem("mi-salud",JSON.stringify(datos));localStorage.setItem("mi-salud-modificado-en",new Date().toISOString());programarAutoSync()};
 function pintarAvisosSeguro(){try{pintarAvisos()}catch(e){}}
 
 /* Fotos en IndexedDB */
@@ -576,7 +578,7 @@ async function peticionSync(cfg,ruta,init={}){
 }
 function sesionSync(url,anonKey,email,r){
  if(!r||!r.access_token||!r.user||!r.user.id)throw new Error("Cuenta creada, pero falta confirmar el correo. Revisa tu bandeja de entrada y luego inicia sesión.");
- return {url,anonKey,email,accessToken:r.access_token,refreshToken:r.refresh_token||"",userId:r.user.id,automatica:$("sAuto").checked,ultimaSync:null};
+ return {url,anonKey,email,accessToken:r.access_token,refreshToken:r.refresh_token||"",userId:r.user.id,automatica:$("sAuto").checked,ultimaSync:null,ultimaCopiaNube:null};
 }
 async function refrescarSync(){
  try{await peticionSync(syncCfg,"/auth/v1/user",{token:syncCfg.accessToken});return}
@@ -588,9 +590,13 @@ async function copiaCompleta(){return {app:"mi-salud",version:1,exportado:new Da
 async function subirSync(silencioso){
  if(!syncCfg||!syncCfg.accessToken||subiendo)return;subiendo=true;
  try{await refrescarSync();const copia=await copiaCompleta();
+  const modificadoAntes=localStorage.getItem("mi-salud-modificado-en");
+  const actualizado=new Date().toISOString();
   await peticionSync(syncCfg,"/rest/v1/mi_salud_copias",{method:"POST",token:syncCfg.accessToken,headers:{Prefer:"resolution=merge-duplicates"},
-   body:JSON.stringify({user_id:syncCfg.userId,datos:copia,actualizado:new Date().toISOString()})});
-  syncCfg.ultimaSync=new Date().toISOString();guardarSyncCfg();
+   body:JSON.stringify({user_id:syncCfg.userId,datos:copia,actualizado})});
+  syncCfg.ultimaSync=actualizado;syncCfg.ultimaCopiaNube=actualizado;
+  if(localStorage.getItem("mi-salud-modificado-en")===modificadoAntes)localStorage.setItem("mi-salud-modificado-en",actualizado);
+  guardarSyncCfg();
   if(!silencioso)$("sMensaje").textContent="✅ Copia completa guardada en la nube ("+Object.keys(copia.fotos).length+" fotos incluidas).";
  }catch(e){if(!silencioso)$("sMensaje").textContent="❌ No se pudo subir: "+e.message}
  finally{subiendo=false}
@@ -627,10 +633,70 @@ $("sBajar").onclick=async()=>{
   if(!confirm("Bajar la copia de la nube ("+fecha+") reemplazará todos los datos de este dispositivo. ¿Seguir?"))return;
   datos=copia.datos;localStorage.setItem("mi-salud",JSON.stringify(datos));
   for(const [id,src] of Object.entries(copia.fotos||{}))await fotoGuardar(id,src);
-  syncCfg.ultimaSync=new Date().toISOString();guardarSyncCfg();
+  syncCfg.ultimaSync=new Date().toISOString();syncCfg.ultimaCopiaNube=filas[0].actualizado||copia.exportado||syncCfg.ultimaSync;
+  localStorage.setItem("mi-salud-modificado-en",syncCfg.ultimaCopiaNube);guardarSyncCfg();
   alert("✅ Copia bajada de la nube. La app se recargará.");location.reload();
  }catch(e){$("sMensaje").textContent="❌ No se pudo bajar: "+e.message}};
+/* Bajada automática al abrir: solo si la nube es más nueva que la última
+   copia conocida Y no hay cambios locales sin subir. Ante cualquier duda
+   (datos locales sin marca de fecha, o cambios locales posteriores a la
+   última copia conocida) NO se toca nada y se avisa en Ajustes. */
+let bajandoAuto=false;
+function datosLocalesVacios(){
+ return !Object.values(datos.ficha||{}).some(v=>String(v||"").trim())
+  && !(datos.pruebas||[]).length&&!(datos.citas||[]).length
+  && !(datos.medicacion||[]).length&&!(datos.constantes||[]).length}
+async function bajarAutoSync(manual){
+ if(!syncCfg||!syncCfg.accessToken||bajandoAuto||subiendo)return;
+ bajandoAuto=true;
+ try{await refrescarSync();
+  const filas=await peticionSync(syncCfg,"/rest/v1/mi_salud_copias?user_id=eq."+syncCfg.userId+"&select=datos,actualizado",{token:syncCfg.accessToken});
+  if(!Array.isArray(filas)||!filas.length){
+   if(manual)$("sMensaje").textContent="No hay copia en la nube todavía. Sube primero una desde este dispositivo.";
+   return}
+  const copia=filas[0].datos;
+  if(!copia||copia.app!=="mi-salud"||!copia.datos)throw new Error("La copia de la nube no es válida.");
+  const nubeISO=filas[0].actualizado||copia.exportado||"";
+  const nubeMs=Date.parse(nubeISO);
+  const conocidaMs=Date.parse(syncCfg.ultimaCopiaNube||syncCfg.ultimaSync||"");
+  const localISO=localStorage.getItem("mi-salud-modificado-en")||"";
+  const localMs=Date.parse(localISO);
+  if(!isNaN(nubeMs)&&!isNaN(conocidaMs)&&nubeMs<=conocidaMs){
+   if(manual)$("sMensaje").textContent="✅ Ya tienes en este móvil la copia más nueva de la nube.";
+   return}
+  if(JSON.stringify(copia.datos)===JSON.stringify(datos)){
+   syncCfg.ultimaCopiaNube=nubeISO||syncCfg.ultimaCopiaNube;
+   if(nubeISO)localStorage.setItem("mi-salud-modificado-en",nubeISO);
+   guardarSyncCfg();
+   if(manual)$("sMensaje").textContent="✅ Ya tienes en este móvil la copia más nueva de la nube.";
+   return}
+  const hayCambiosLocalesSinSubir=!datosLocalesVacios()
+   &&(isNaN(localMs)||isNaN(conocidaMs)||localMs>conocidaMs||(!isNaN(nubeMs)&&localMs>nubeMs));
+  if(hayCambiosLocalesSinSubir){
+   const aviso="⚠️ Hay una copia más nueva en la nube, pero en este móvil tienes cambios sin subir. No he bajado nada para no borrarlos. En Ajustes elige: «⬆️ Subir copia ahora» para guardar lo de este móvil, o «⬇️ Bajar copia de la nube» para reemplazarlo por lo de la nube.";
+   $("sMensaje").textContent=aviso;$("syncAutoAviso").textContent=aviso;
+   $("syncAutoAviso").className="alerta-grande";
+   return}
+  datos=copia.datos;localStorage.setItem("mi-salud",JSON.stringify(datos));
+  for(const [id,src] of Object.entries(copia.fotos||{}))await fotoGuardar(id,src);
+  syncCfg.ultimaSync=new Date().toISOString();syncCfg.ultimaCopiaNube=nubeISO||syncCfg.ultimaSync;
+  localStorage.setItem("mi-salud-modificado-en",syncCfg.ultimaCopiaNube);guardarSyncCfg();
+  try{sessionStorage.setItem("mi-salud-sync-bajada",nubeISO)}catch(e){}
+  location.reload();
+ }catch(e){
+  if(manual)$("sMensaje").textContent="❌ No se pudo comprobar la copia de la nube: "+e.message;
+  else $("sMensaje").textContent="⚠️ No se pudo comprobar si hay una copia nueva en la nube ("+e.message+"). Tus datos de este móvil no se han tocado.";
+ }finally{bajandoAuto=false}
+}
+$("sBajarAuto").onclick=()=>{if(!syncCfg||!syncCfg.accessToken){$("sMensaje").textContent="Primero crea la cuenta o inicia sesión.";return}bajarAutoSync(true)};
 pintarSync();
+try{const bajada=sessionStorage.getItem("mi-salud-sync-bajada");
+ if(bajada){sessionStorage.removeItem("mi-salud-sync-bajada");
+  const fecha=new Date(bajada).toLocaleString("es-ES");
+  $("sMensaje").textContent="✅ Copia nueva bajada de la nube ("+fecha+"). Ya ves aquí lo último, incluidas las citas añadidas.";
+  $("syncAutoAviso").innerHTML="✅ <strong>Copia nueva bajada al abrir</strong> ("+fecha+"). Ya ves aquí lo último, incluidas las citas médicas añadidas desde tu correo.";}
+}catch(e){}
+bajarAutoSync(false);
 
 
 /* ===== Google Calendar (plantilla) + dictado por voz =====
